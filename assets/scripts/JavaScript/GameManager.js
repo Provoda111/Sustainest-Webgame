@@ -96,3 +96,15 @@ async function getElectricityUse(electricityHTMLElement) {
         console.error("Failed to fetch electricity use:", error);
     }
 }
+async function getSettingd() {
+    try {
+        const data = await fetchWithServer(`${BACKEND_URL}/get_settings`);
+        const el = document.getElementById("user_settings");
+        if (el && data) {
+            el.innerHTML = JSON.stringify(data);
+        }
+        return data;
+    }catch (e); {
+        console.error('Failed to get settings:', e);
+    }
+}
