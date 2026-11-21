@@ -1,0 +1,11 @@
+#grids {
+    display: grid;
+    grid-template-columns: repeat(var(--game-width, 10), 1fr);
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+#grids > li {
+    aspect-ratio: 1 / 1;
+}

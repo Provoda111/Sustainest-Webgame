@@ -2,7 +2,7 @@
 
 class Grid {
     /**
-     * Purpose of this class is control what happens in its own grid.
+     * Purpose of this class is to control what happens in its own grid.
      * Grid contains a building and has a parameter that sets a rule, can it have a building on it or no
      *
      * @param {number} x_coordinate x coordinate for grid
@@ -11,9 +11,10 @@ class Grid {
      * @param {Boolean} hasBuilding
      * @param  building
      */
-    constructor(x_coordinate, y_coordinate, canPlace, hasBuilding, building = NaN) {
+    constructor(x_coordinate, y_coordinate, canPlace, hasBuilding, building = undefined) {
         this.x_coordinate = x_coordinate;
         this.y_coordinate = y_coordinate;
+        this.gridID = `X:${this.x_coordinate}Y:${y_coordinate}`;
         this.canPlace = canPlace;
         this.hasBuilding = hasBuilding;
         this.building = building;
@@ -24,18 +25,28 @@ class Grid {
     }
 
     removeBuilding() {
-        if (!this.hasBuilding) { return Error.sendError()}
-        this.hasBuilding = false;
-        this.building = NaN;
+        if (!this.hasBuilding) { return Error.sendError(`Grid ${this.gridID} hasn't any building`)}
+        try {
+            this.hasBuilding = false;
+            this.building = NaN;
+        }
+        catch (error) {
+            return Error.sendError(error)
+        }
     }
 
     addBuilding(building) {
-        if (this.hasBuilding) { return Error.sendError("This grid has already a building"); }
-        if (!this.canPlace) { return Error.sendError("Can't place any building in this grid"); }
+        if (this.hasBuilding) { return Error.sendError(`Grid ${this.gridID} has already a building`); }
+        if (!this.canPlace) { return Error.sendError('Grid ${this.gridID} cannot have any building'); }
         this.hasBuilding = true;
         this.building = building;
     }
 
+    /**
+     *
+     * @returns {string} Grid coordinates in format "x: {x coordinate} y: {y coordinate}"
+     * @constructor
+     */
     Coordinates() {
         return `x: ${this.x_coordinate} y: ${this.y_coordinate}`;
     }
