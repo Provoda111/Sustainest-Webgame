@@ -1,6 +1,6 @@
 
 
-class Grid {
+export default class Grid{
     /**
      * Purpose of this class is to control what happens in its own grid.
      * Grid contains a building and has a parameter that sets a rule, can it have a building on it or no

@@ -1,11 +1,28 @@
-#grids {
-    display: grid;
-    grid-template-columns: repeat(var(--game-width, 10), 1fr);
-    list-style: none;
-    padding: 0;
-    margin: 0;
+body {
+    background-color: #f0f0f0;
+    display: flex;
+    justify-content: center;
+    padding-top: 50px;
 }
 
-#grids > li {
-    aspect-ratio: 1 / 1;
+#grids {
+    display: grid;
+    grid-template-columns: repeat(var(--game-width, 8), 50px);
+    grid-template-rows: repeat(var(--game-height, 8), 50px);
+    gap: 2px;
+    background-color: #333;
+    border: 2px solid #333;
+    width: fit-content;
+}
+
+.grid-cell {
+    background-color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.grid-cell:hover {
+    background-color: #e0e0e0;
 }

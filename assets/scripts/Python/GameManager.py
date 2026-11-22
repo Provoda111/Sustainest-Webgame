@@ -109,7 +109,7 @@ def favicon():
 
 @app.errorhandler(404)
 def page_not_found(error):
-    return jsonify({"success": False, "error": "Page not found"}), 404
+    return jsonify({"success": False, "error": error}), 404
 
 
 @app.route("/")
