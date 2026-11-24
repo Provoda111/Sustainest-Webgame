@@ -8,4 +8,3 @@ class Error {
         console.error(message);
     }
 }
-jkaskdj
