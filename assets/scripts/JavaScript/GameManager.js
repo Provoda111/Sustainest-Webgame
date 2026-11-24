@@ -10,6 +10,7 @@ class GameManager {
     //server_url;
     constructor() {
         this.grids = [];
+        this.buildings = [];
         this.money_income = 0;
         this.money_outcome = 0;
         this.electricity_consumption = 0;
@@ -99,6 +100,7 @@ class GameManager {
 
 
     changeElectricityConsumption(amount) {
+        if (isNaN(amount)) { return; }
         if (amount < 0) {
             console.log(`Users electricity consumption decreased. Before ${this.electricity_consumption}`);
             this.electricity_consumption -= amount
@@ -112,6 +114,7 @@ class GameManager {
     }
 
     changeElectricityProduction(amount) {
+        if (isNaN(amount)) { return; }
         if (amount < 0) {
             console.log(`Users electricity production decreased. Before ${this.electricity_production}`);
             this.electricity_production -= amount;
@@ -126,10 +129,11 @@ class GameManager {
     }
 
     changeWaterProduction(amount) {
+        if (isNaN(amount)) { return; }
         if (amount < 0) {
             console.log(`Users water production decreased. Before ${this.electricity_consumption}`);
             this.water_consumption -= amount
-            console.log(`Now: ${this.water_production}`);
+            console.log(`Now: ${this.water_consumption}`);
         }
         else if (amount > -1) {
             this.water_production += amount
@@ -137,35 +141,59 @@ class GameManager {
     }
 
     changeWaterConsumption(amount) {
+        if (isNaN(amount)) { return; }
         if (amount < 0) {
-            this.water_consumption -= amount
+            console.log(`Users water consumption decreased. Before ${this.water_consumption}`);
+            this.water_consumption -= amount;
+            console.log(`Now: ${this.water_consumption}`);
         }
         else if (amount > -1) {
-            this.water_consumption += amount
+            console.log(`Users water consumption increased. Before ${this.water_consumption}`);
+            this.water_consumption += amount;
+            console.log(`Now: ${this.water_consumption}`);
         }
     }
 
-    changeCarbonEmission(amount) {
-        if (amount < 0) {
-            this.water_consumption -= amount
-        }
-        else if (amount > -1) {
-            this.water_consumption += amount
-        }
+    countCarbonEmission() {
+
     }
 
     changeMoneyIncome(amount) {
+        if (isNaN(amount)) { return; }
         if (amount < 0) {
+            console.log(`Users money income decreased. Before ${this.money_income}`);
             this.money_income -= amount
+            console.log(`Now: ${this.money_income}`);
         }
         else if (amount > -1) {
+            console.log(`Users money income increased. Before ${this.money_income}`);
             this.money_income += amount
+            console.log(`Now: ${this.money_income}`);
         }
     }
 
+    changeMoneyOutcome(amount) {
+        if (isNaN(amount)) { return; }
+        if (amount < 0) {
+            console.log(`Users money outcome decreased. Before ${this.money_outcome}`);
+            this.money_outcome -= amount;
+            console.log(`Now: ${this.money_outcome}`);
+        }
+        else if (amount > -1) {
+            console.log(`Users money outcome increased. Before ${this.money_outcome}`);
+            this.money_outcome += amount
+            console.log();
+        }
+    }
+
+
+
     newBuildingOnMap(building) {
+        this.buildings.push(building);
 
     }
+
+
 }
 
 const game_manager = new GameManager();
