@@ -26,3 +26,8 @@ body {
 .grid-cell:hover {
     background-color: #e0e0e0;
 }
+
+.grid-cell:active {
+    background-color: #b0b0b0;
+    transition: none;
+}
