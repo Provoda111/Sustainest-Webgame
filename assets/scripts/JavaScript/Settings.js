@@ -1,11 +1,17 @@
-async function DownloadSettings() {
-    try {
-        const response = await fetch("/api/settings");
-        const settings = response.json;
 
-        console.log("Settings downloaded from Python", settings);
+function UpdateGame(volume, brightness) {
+    gamevolume = volume/100;
+    document.body.style.filter = `brightness(${0.2 + brightness/100})`;
+}
 
-        const volumeInput = document.getElementById("volume");
-        const brightnessInput = document.getElementById("brightness")
-    } 
+function DownloadSettings() {
+
+}
+
+async function SaveSettings() {
+    const volumeInput = document.getElementById("volume")
+    const brightnessInput = document.getElementById("brightness")
+
+    const data = 
+    
 }

@@ -35,7 +35,7 @@ def get_settings():
     return jsonify(settings)
 @app.route("/api/settings", methods=["POST"])
 def update_settings():
-    data = request.json
+    data = request.jsons
     if data:
         save_settings(data)
         return jsonify({"status": "success", "settings": download_settings()})
