@@ -1,7 +1,8 @@
-from flask import flask, jsonify, render_templates, request
+from flask import Flask, jsonify, render_template, request
 import json
 import os
-app = flask(__name__)
+
+app = Flask(__name__)
 TIEDOSTO = ""
 
 
@@ -25,13 +26,20 @@ def save_settings(new_settings):
         json.dump(settings, f, indent=4)
     print("Asetukset ovat tallunteet")
 
-@app.route("")
+@app.route("/")
 def index():
-    return render_templates("")
-@app.route("")
+    return render_template("")
+@app.route("/api/settings", methods=["GET"])
 def get_settings():
     settings = download_settings()
     return jsonify(settings)
-@app.route("")
-def s():
-    return
+@app.route("/api/settings", methods=["POST"])
+def update_settings():
+    data = request.json
+    if data:
+        save_settings(data)
+        return jsonify({"status": "success", "settings": download_settings()})
+    return jsonify({"status": "error", "message": "Virheellinen data"}), 400
+
+if __name__ == "__main__":
+    app.run(debug=True)
