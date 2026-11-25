@@ -8,7 +8,7 @@ function DownloadSettings() {
 
 }
 
-async function SaveSettings() {
+function SaveSettings() {
     const volumeInput = document.getElementById("volume")
     const brightnessInput = document.getElementById("brightness")
 
