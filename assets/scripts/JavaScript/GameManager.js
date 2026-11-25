@@ -6,8 +6,8 @@ information for game's correct work
 */
 
 import Grid from './Grid.js'
+
 class GameManager {
-    //server_url;
     constructor() {
         this.grids = [];
         this.buildings = [];
@@ -18,12 +18,7 @@ class GameManager {
         this.carbon_emission = 0;
         this.water_production = 0;
         this.water_consumption = 0;
-
-        //this.server_url = 'http://127.0.0.1:3000';
-
     }
-
-
 
 
     /*
@@ -41,6 +36,7 @@ class GameManager {
             if (!response.ok) { throw new Error('Could not connect to the server'); }
             if (response.ok) {
                 const data = await response.json();
+                console.log(data);
                 return data;
             }
         }
@@ -56,6 +52,7 @@ class GameManager {
         let game_height = NaN;
 
         // This try sends and asks for a data of a game height and width
+        /*
         try {
             const response = await fetch('http://127.0.0.1:3000/get_game_area')
 
@@ -69,6 +66,16 @@ class GameManager {
             }
         }
         catch (e) { return e; }
+        */
+
+        const data = await this.fetchWithServer('get_game_area');
+        game_width = data.game_width;
+        console.log(game_width);
+        game_height = data.game_height;
+        console.log(game_height);
+
+        this.createGridCells(game_width, game_height);
+
 
     }
 
@@ -83,21 +90,14 @@ class GameManager {
         for (let y = 0; y < game_height; y++) {
             for (let x = 0; x < game_width; x++) {
                 const new_grid = new Grid(x, y, true, false);
-                this.grids.push(new_grid);
+                new_grid.initGrid(document.createElement('div'));
 
-                const cell = document.createElement('div');
-                cell.className = 'grid-cell';
-                cell.id = new_grid.gridID;
-                cell.dataset.x = String(x);
-                cell.dataset.y = String(y);
-                fragment.appendChild(cell);
+                this.grids.push(new_grid);
+                fragment.appendChild(new_grid.html_element);
             }
         }
-
         gridsElement.appendChild(fragment);
     }
-
-
 
     changeElectricityConsumption(amount) {
         if (isNaN(amount)) { return; }
@@ -155,7 +155,15 @@ class GameManager {
     }
 
     countCarbonEmission() {
+        // Matemaattinen laskenta, jolla saadan "custom" Carbon Emission-indeksi
 
+        return this.carbonEmission = (this.electricity_consumption / 100) + (this.electricity_production / 100) +
+            (this.water_consumption / 100) + (this.water_production / 100);
+    }
+
+    checkCarbonEmission() {
+        let carbon_emission_status = "None";
+        // Add checkings if carbon emission index (countCarbonEmission()-function)
     }
 
     changeMoneyIncome(amount) {
@@ -186,16 +194,43 @@ class GameManager {
         }
     }
 
-
+    changeCityPopulation(amount) {
+        if (isNaN(amount)) { return; }
+        if (amount < 0) {
+            console.log(`Users city population has decreased. Before ${this.money_outcome}`);
+            this.money_outcome -= amount;
+            console.log(`Now: ${this.money_outcome}`);
+        }
+        else if (amount > -1) {
+            console.log(`Users money outcome increased. Before ${this.money_outcome}`);
+            this.money_outcome += amount
+            console.log();
+        }
+    }
 
     newBuildingOnMap(building) {
         this.buildings.push(building);
-
+        // TODO down here:
+        /**
+         * if (building.produces
+         */
+        console.log('New building appeared on map')
     }
 
+    removeBuildingOnMap(building) {
+
+        //TODO down here:
+        /**
+         *
+         */
+        this.buildings.remove(building);
+        console.log(`Building ${building.name} has been removed`);
+    }
 
 }
 
 const game_manager = new GameManager();
 
 game_manager.createGameWorld().then();
+
+console.log(game_manager.grids);

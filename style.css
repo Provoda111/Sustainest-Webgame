@@ -24,5 +24,40 @@ body {
 }
 
 .grid-cell:hover {
-    background-color: #e0e0e0;
+    background-color: rgb(0, 100, 255);
+}
+
+.grid-cell-info-box {
+    position: fixed;
+    z-index: 1000;
+    background-color: darkgoldenrod;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 2px solid #333333;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+    cursor: default;
+}
+
+.grid-cell-info-box p {
+    margin: 0;
+    font-size: 14px;
+}
+
+.grid-cell-info-box-closeButton {
+    align-self: flex-end;
+    background-color: #d93829;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 2px 7px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.grid-cell-info-box-closeButton:hover {
+    background-color: #b52b1e;
 }
