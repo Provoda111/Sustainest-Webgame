@@ -11,23 +11,21 @@ class GameManager {
     constructor() {
         this.grids = [];
         this.buildings = [];
-        this.money_income = 0;
-        this.money_outcome = 0;
-        this.electricity_consumption = 0;
-        this.electricity_production = 0;
-        this.carbon_emission = 0;
-        this.water_production = 0;
-        this.water_consumption = 0;
+        this.city_parameters = ['city_population', 'water_production', 'water_consumption', 'electricity_production',
+        'electricity_consumption', 'carbon_emission', 'money_income', 'money_outcome'];
     }
 
 
-    /*
-    TODO: Check if need this for few reasons: 1 - optimization. If we call fetch()-function everytime in classes where
-    we need to get variables or other data in json format from server-side
-    Because we don't have SQL or any other database to hold every user's data, then we don't to send local variables
-    to server-side because it will overwrite other users data.
-    Server-side should send only data that is common to every user.
+    /**
+     *
      */
+    initialization() {
+        // Creates all required city parameters into user's local storage
+        for (let i = 0; i < this.city_parameters.length; i++) {
+            localStorage.setItem(this.city_parameters[i], "0");
+        }
+    }
+
     async fetchWithServer(address, options = {}) {
         const server_url = 'http://127.0.0.1:3000';
 
@@ -51,37 +49,17 @@ class GameManager {
         let game_width = NaN;
         let game_height = NaN;
 
-        // This try sends and asks for a data of a game height and width
-        /*
-        try {
-            const response = await fetch('http://127.0.0.1:3000/get_game_area')
-
-            if (!response.ok) { throw new Error('Could not connect to the server');  }
-            if (response.ok) {
-
-                const data = await response.json();
-                game_width = data.game_width;
-                game_height = data.game_height;
-                this.createGridCells(game_width, game_height)
-            }
-        }
-        catch (e) { return e; }
-        */
-
         const data = await this.fetchWithServer('get_game_area');
         game_width = data.game_width;
-        console.log(game_width);
         game_height = data.game_height;
-        console.log(game_height);
 
         this.createGridCells(game_width, game_height);
-
-
     }
 
     createGridCells(game_width, game_height) {
         const gridsElement = document.getElementById("grids");
         const fragment = document.createDocumentFragment();
+        const gridsSnapshot = [];
 
         gridsElement.style.setProperty('--game-width', String(game_width));
         gridsElement.style.setProperty('--game-height', String(game_height));
@@ -94,71 +72,71 @@ class GameManager {
 
                 this.grids.push(new_grid);
                 fragment.appendChild(new_grid.html_element);
+
+                gridsSnapshot.push({
+                    x: new_grid.x_coordinate,
+                    y: new_grid.y_coordinate,
+                    gridID: new_grid.gridID,
+                    canPlace: new_grid.canPlace,
+                    hasBuilding: new_grid.hasBuilding,
+                    building: new_grid.hasBuilding && new_grid.building
+                        ? (new_grid.building.name ?? new_grid.building)
+                        : null
+                });
             }
         }
         gridsElement.appendChild(fragment);
+        localStorage.setItem("game_grids", JSON.stringify(gridsSnapshot));
     }
 
-    changeElectricityConsumption(amount) {
+    /**
+     *
+     * @param {number} amount
+     * @param {string} type
+     */
+    changeCityParameter(amount, type) {
         if (isNaN(amount)) { return; }
+        let actualValue = parseFloat(localStorage.getItem(type))
+        if (!actualValue) { return; }
+        if (type === "city_population") {
+            actualValue = parseInt(localStorage.getItem(type))
+        }
+        console.log(`Users ${type} has been changed. Before ${actualValue}`);
         if (amount < 0) {
-            console.log(`Users electricity consumption decreased. Before ${this.electricity_consumption}`);
-            this.electricity_consumption -= amount
-            console.log(`Now: ${this.electricity_consumption}`);
+            localStorage.setItem(type, String(actualValue - amount));
         }
         else if (amount > -1) {
-            console.log(`Users electricity consumption increased. Before ${this.electricity_consumption}`);
-            this.electricity_consumption += amount;
-            console.log(`Now: ${this.electricity_consumption}`);
+            localStorage.setItem(type, String(actualValue + amount));
+        }
+        console.log(`Now: ${actualValue}`);
+    }
+
+    getGridFromStorage(gridID) {
+        if (typeof gridID !== "string" || !gridID) return null;
+
+        const raw = localStorage.getItem("game_grids");
+        if (!raw) return null;
+
+        try {
+            const grids = JSON.parse(raw);
+            if (!Array.isArray(grids)) return null;
+
+            return grids.find((cell) => cell.gridID === gridID) ?? null;
+        } catch (error) {
+            console.error("Failed to parse game_grids from localStorage:", error);
+            return null;
         }
     }
 
-    changeElectricityProduction(amount) {
-        if (isNaN(amount)) { return; }
-        if (amount < 0) {
-            console.log(`Users electricity production decreased. Before ${this.electricity_production}`);
-            this.electricity_production -= amount;
-            console.log(`Now: ${this.electricity_consumption}`);
-
-        }
-        else if (amount > -1) {
-            console.log(`Users electricity production increased. Before ${this.electricity_production}`);
-            this.electricity_production += amount;
-            console.log(`Now: ${this.electricity_consumption}`);
-        }
-    }
-
-    changeWaterProduction(amount) {
-        if (isNaN(amount)) { return; }
-        if (amount < 0) {
-            console.log(`Users water production decreased. Before ${this.electricity_consumption}`);
-            this.water_consumption -= amount
-            console.log(`Now: ${this.water_consumption}`);
-        }
-        else if (amount > -1) {
-            this.water_production += amount
-        }
-    }
-
-    changeWaterConsumption(amount) {
-        if (isNaN(amount)) { return; }
-        if (amount < 0) {
-            console.log(`Users water consumption decreased. Before ${this.water_consumption}`);
-            this.water_consumption -= amount;
-            console.log(`Now: ${this.water_consumption}`);
-        }
-        else if (amount > -1) {
-            console.log(`Users water consumption increased. Before ${this.water_consumption}`);
-            this.water_consumption += amount;
-            console.log(`Now: ${this.water_consumption}`);
-        }
-    }
 
     countCarbonEmission() {
         // Matemaattinen laskenta, jolla saadan "custom" Carbon Emission-indeksi
-
+        /*
         return this.carbonEmission = (this.electricity_consumption / 100) + (this.electricity_production / 100) +
             (this.water_consumption / 100) + (this.water_production / 100);
+
+            */
+
     }
 
     checkCarbonEmission() {
@@ -166,47 +144,7 @@ class GameManager {
         // Add checkings if carbon emission index (countCarbonEmission()-function)
     }
 
-    changeMoneyIncome(amount) {
-        if (isNaN(amount)) { return; }
-        if (amount < 0) {
-            console.log(`Users money income decreased. Before ${this.money_income}`);
-            this.money_income -= amount
-            console.log(`Now: ${this.money_income}`);
-        }
-        else if (amount > -1) {
-            console.log(`Users money income increased. Before ${this.money_income}`);
-            this.money_income += amount
-            console.log(`Now: ${this.money_income}`);
-        }
-    }
 
-    changeMoneyOutcome(amount) {
-        if (isNaN(amount)) { return; }
-        if (amount < 0) {
-            console.log(`Users money outcome decreased. Before ${this.money_outcome}`);
-            this.money_outcome -= amount;
-            console.log(`Now: ${this.money_outcome}`);
-        }
-        else if (amount > -1) {
-            console.log(`Users money outcome increased. Before ${this.money_outcome}`);
-            this.money_outcome += amount
-            console.log();
-        }
-    }
-
-    changeCityPopulation(amount) {
-        if (isNaN(amount)) { return; }
-        if (amount < 0) {
-            console.log(`Users city population has decreased. Before ${this.money_outcome}`);
-            this.money_outcome -= amount;
-            console.log(`Now: ${this.money_outcome}`);
-        }
-        else if (amount > -1) {
-            console.log(`Users money outcome increased. Before ${this.money_outcome}`);
-            this.money_outcome += amount
-            console.log();
-        }
-    }
 
     newBuildingOnMap(building) {
         this.buildings.push(building);
@@ -233,4 +171,6 @@ const game_manager = new GameManager();
 
 game_manager.createGameWorld().then();
 
-console.log(game_manager.grids);
+game_manager.changeCityParameter(5, 'city_population');
+
+game_manager.initialization();

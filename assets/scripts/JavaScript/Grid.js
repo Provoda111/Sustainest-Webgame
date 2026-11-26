@@ -66,6 +66,7 @@ export default class Grid{
     addBuilding(building) {
         if (this.hasBuilding) { return Error.sendError(`Grid ${this.gridID} has already a building`); }
         if (!this.canPlace) { return Error.sendError('Grid ${this.gridID} cannot have any building'); }
+
         this.hasBuilding = true;
         this.building = building;
     }
@@ -130,6 +131,8 @@ export default class Grid{
             info_box_outer.style.top = `${Math.max(8, window.innerHeight - boxRect.height - 8)}px`;
         }
         localStorage.setItem("Grid cell info box", "True");
+
+        // TODO ADD FUNCTION THAT IF THERE IS BUILDING ON IT, SO THERE WILL BE BUTTON DELETE
     }
 
     removeInfoBox() {
@@ -140,6 +143,7 @@ export default class Grid{
         }
     }
 
+    //TODO: Implement some logic to this function
     showInfo() {
         return `${this.gridID} — ${this.hasBuilding && this.building?.name ? this.building.name : "Empty"}`;
     }
