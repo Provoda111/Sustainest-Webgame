@@ -26,3 +26,9 @@ async function SaveSettings() {
 }
 
 DownloadSettings();
+
+document.getElementById("menu-btn").onclick = () => menu.style.display = "flex";
+document.getElementById("play-btn").onclick = () => menu.style.display = "none";
+document.getElementById("save-btn").onclick = SaveSettings;
+
+volume.oninput = brightness.oninput = () => UpdateGame(volume.value, brightness.value);
