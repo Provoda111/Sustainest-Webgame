@@ -5,18 +5,24 @@ function UpdateGame(volume, brightness) {
 }
 
 async function DownloadSettings() {
-    const response = await fetch("i/settings")
-    const data = await response.json
+    const response = await fetch("api/settings")
+    const data = await response.json()
 
     document.getElementById("volume").value = data.volume;
-    const data = await response.json().value = data.brightness;
+    document.getElementById("brightness").value = data.brightness;
     UpdateGame(data.volume, data.brightness)
 }
 
-function SaveSettings() {
-    const volumeInput = document.getElementById("volume")
-    const brightnessInput = document.getElementById("brightness")
+async function SaveSettings() {
+    const volume = Number(document.getElementById("volume").value);
+    const brightness = Number(document.getElementById("brightness").value);
 
-    const data = 
-    
+    await fetch("/api/settings", {
+        method: "POST",
+        headers: { "Content-type": "application/json" },
+        body: JSON.stringify({ volume, brightness})
+        });
+    alert("Saved!")
 }
+
+DownloadSettings();
