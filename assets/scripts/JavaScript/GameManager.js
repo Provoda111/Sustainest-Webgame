@@ -174,3 +174,51 @@ game_manager.createGameWorld().then();
 game_manager.changeCityParameter(5, 'city_population');
 
 game_manager.initialization();
+
+const SHORT_ID_LENGTH = 12;
+const SHORT_ID_REGEX = /^[0-9a-zA-Z]{12}$/;
+
+function getCookieValue(cookieName) {
+    const prefix = `${cookieName}=`;
+    for (const part of document.cookie.split("; ")) {
+        if (part.startsWith(prefix)) {
+            return decodeURIComponent(part.slice(prefix.length));
+        }
+    }
+    return null;
+}
+
+function generateShortId(length = SHORT_ID_LENGTH) {
+    const alphabet = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+    const randomBytes = new Uint8Array(length);
+    crypto.getRandomValues(randomBytes);
+
+    let result = "";
+    for (let i = 0; i < length; i++) {
+        result += alphabet[randomBytes[i] % alphabet.length];
+    }
+    return result;
+}
+
+function getOrCreateUserIdCookie(
+    cookieName = "user_id",
+    days = 36500 // ~100 years
+) {
+    const existingValue = getCookieValue(cookieName);
+
+    if (existingValue && SHORT_ID_REGEX.test(existingValue)) {
+        return existingValue;
+    }
+
+    const newId = generateShortId(SHORT_ID_LENGTH);
+    const maxAge = days * 24 * 60 * 60;
+    const secureFlag = window.location.protocol === "https:" ? "; Secure" : "";
+
+    document.cookie = `${cookieName}=${encodeURIComponent(newId)}; max-age=${maxAge}; path=/; SameSite=Lax${secureFlag}`;
+
+    return newId;
+}
+
+// Works across both mainmenu.html and game.html
+const userId = getOrCreateUserIdCookie();
+console.log("12-char user ID:", userId);

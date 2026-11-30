@@ -1,6 +1,7 @@
 from flask import Flask, jsonify, request
 from flask_cors import CORS
-from GameManager import GameManager
+import json
+import os
 
 app = Flask(__name__)
 CORS(app)
@@ -8,18 +9,22 @@ CORS(app)
 game_width = 32
 game_height = 28
 
-electricity_consumption = 0
-electricity_production = 0
-carbon_emission = 0
-water_production = 0
-water_consumption = 0
-money_income = 0
-money_outcome = 0
-
 registeredIDs = set()
 
+path = "./../../data/saves"
 
-game_manager =  GameManager()
+
+def createjsonfile(name):
+    os.makedirs(os.path.abspath(path), exist_ok=True)
+    target = os.path.join(os.path.abspath(path), f"{name}.json")
+    if not os.path.exists(target):
+        with open(target, "w", encoding="utf-8") as f:
+            json.dump({"registeredUserCookies": list(registeredIDs)}, f)
+
+createjsonfile("John")
+
+def readjsonfile(id):
+    return "a"
 
 @app.route("/get_game_area")
 def get_game_area():
@@ -112,6 +117,9 @@ def home():
 def get_new_user():
     return "a"
 
+@app.route("/get_carbon_emission")
+def get_carbon_emission():
+    return jsonify({"success": True, "carbon_emission": carbon_emission})
 
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=3000, debug=True, use_reloader=False)

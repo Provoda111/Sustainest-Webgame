@@ -1,8 +1,14 @@
 from flask import Flask, jsonify, request
 from flask_cors import CORS
+import json
+import os
 
 app = Flask(__name__)
 CORS(app)
+
+
+path = "./../../data/saves"
+
 
 game_width = 5
 game_height = 5
@@ -17,6 +23,15 @@ money_outcome = 0
 
 registeredIDs = set()
 
+def createjsonfile(name):
+    os.makedirs(os.path.abspath(path), exist_ok=True)
+    target = os.path.join(os.path.abspath(path), f"{name}.json")
+    if not os.path.exists(target):
+        with open(target, "w", encoding="utf-8") as f:
+            json.dump({"registeredUserCookies": list(registeredIDs)}, f)
+        print("a")
+
+createjsonfile("John")
 
 @app.route("/get_game_area")
 def get_game_area():
@@ -123,7 +138,7 @@ class GameManager:
         self.registeredUserCookies = set()
 
 
-    def update_electricity_consumption(self, new_value, user):
+    def update_electricity_consumption(self, new_value):
         if new_value > -1:
             self.electricity_consumption += new_value
         elif new_value < 0:
