@@ -61,3 +61,114 @@ body {
 .grid-cell-info-box-closeButton:hover {
     background-color: #b52b1e;
 }
+
+.grid-cell-info-box-removeButton {
+    background-color: #d93829;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 5px 9px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.grid-cell-info-box-removeButton:hover {
+    background-color: #b52b1e;
+}
+
+.grid-cell--occupied {
+    font-size: 22px;
+    font-weight: bold;
+    color: #1d3557;
+}
+
+.grid-cell[data-building-type="water_plant"] {
+    background-color: #a8dadc;
+}
+
+.grid-cell[data-building-type="power_plant"] {
+    background-color: #ffd166;
+}
+
+.grid-cell[data-building-type="house"] {
+    background-color: #cdb4db;
+}
+
+.grid-cell[data-building-type="shop"] {
+    background-color: #ffafcc;
+}
+
+.grid-cell[data-building-type="park"] {
+    background-color: #95d5b2;
+}
+
+.grid-cell[data-building-type="factory"] {
+    background-color: #e5989b;
+}
+
+#sustainest-temp-ui {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-left: 30px;
+    width: 280px;
+    padding: 16px;
+    background-color: white;
+    border: 2px solid #333;
+    border-radius: 8px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+}
+
+#sustainest-temp-ui h2,
+#sustainest-temp-ui p {
+    margin: 0;
+}
+
+.sustainest-building-palette {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.sustainest-building-button {
+    text-align: left;
+    padding: 7px 10px;
+    border: 1px solid #999;
+    border-radius: 5px;
+    background-color: #f8f8f8;
+    cursor: pointer;
+}
+
+.sustainest-building-button:hover {
+    background-color: #e8f1ff;
+}
+
+.sustainest-building-button.is-selected {
+    background-color: #1d3557;
+    color: white;
+    border-color: #1d3557;
+}
+
+#sustainest-reload-button {
+    padding: 7px 10px;
+    border: 1px solid #333;
+    border-radius: 5px;
+    background-color: #333;
+    color: white;
+    cursor: pointer;
+}
+
+.sustainest-city-parameters {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    border-top: 1px solid #ccc;
+    padding-top: 10px;
+}
+
+.sustainest-parameter-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 14px;
+}

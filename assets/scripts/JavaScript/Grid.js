@@ -76,9 +76,6 @@ export default class Grid{
         if (this.infoBoxElement) {
             return console.log("lol");
         }
-        if (localStorage.getItem("Grid cell info box") === "True") {
-            return;
-        }
         const rect = this.html_element.getBoundingClientRect();
         const offsetRight = 10;
 
@@ -100,9 +97,14 @@ export default class Grid{
 
         const gridBuilding_info_text = document.createElement("p");
         const buildingLabel = this.hasBuilding && this.building?.name
-            ? this.building.name
+            ? `${this.building.icon ?? ''} ${this.building.name}`.trim()
             : "This grid cell does not contain any building";
         gridBuilding_info_text.textContent = `Building: ${buildingLabel}`;
+
+        const gridBuilding_description_text = document.createElement("p");
+        if (this.hasBuilding && this.building?.description) {
+            gridBuilding_description_text.textContent = this.building.description;
+        }
 
         const gridPlaceable_info_text = document.createElement("p");
         const placeableLabel = !this.canPlace
@@ -117,6 +119,9 @@ export default class Grid{
         info_box_outer.appendChild(info_box_outer_closeButton);
         info_box_outer.appendChild(gridID_info_text);
         info_box_outer.appendChild(gridBuilding_info_text);
+        if (gridBuilding_description_text.textContent) {
+            info_box_outer.appendChild(gridBuilding_description_text);
+        }
         info_box_outer.appendChild(gridPlaceable_info_text);
 
         document.body.appendChild(info_box_outer);
@@ -130,16 +135,28 @@ export default class Grid{
         if (boxRect.bottom > window.innerHeight - 8) {
             info_box_outer.style.top = `${Math.max(8, window.innerHeight - boxRect.height - 8)}px`;
         }
-        localStorage.setItem("Grid cell info box", "True");
-
-        // TODO ADD FUNCTION THAT IF THERE IS BUILDING ON IT, SO THERE WILL BE BUTTON DELETE
+        if (this.hasBuilding) {
+            const info_box_outer_removeButton = document.createElement("button");
+            info_box_outer_removeButton.type = "button";
+            info_box_outer_removeButton.className = "grid-cell-info-box-removeButton";
+            info_box_outer_removeButton.textContent = "Remove building";
+            info_box_outer_removeButton.addEventListener("click", () => {
+                this.html_element.dispatchEvent(new CustomEvent("grid-remove-building", {
+                    bubbles: true,
+                    detail: {
+                        x: this.x_coordinate,
+                        y: this.y_coordinate
+                    }
+                }));
+            });
+            info_box_outer.appendChild(info_box_outer_removeButton);
+        }
     }
 
     removeInfoBox() {
         if (this.infoBoxElement) {
             this.infoBoxElement.remove();
             this.infoBoxElement = null;
-            localStorage.setItem("Grid cell info box", "False");
         }
     }
 
