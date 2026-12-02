@@ -1,0 +1,223 @@
+{
+  "save_version": 1,
+  "user_cookie": "4Qpl4JUnrCOz",
+  "created_at": "2026-11-30T17:14:17.340661+00:00",
+  "updated_at": "2026-11-30T17:14:17.341269+00:00",
+  "game_area": {
+    "width": 5,
+    "height": 5
+  },
+  "city_parameters": {
+    "city_population": 0,
+    "water_production": 0,
+    "water_consumption": 0,
+    "electricity_production": 0,
+    "electricity_consumption": 0,
+    "carbon_emission": 0,
+    "money_income": 0,
+    "money_outcome": 0
+  },
+  "buildings": [],
+  "grids": [
+    {
+      "x": 0,
+      "y": 0,
+      "gridID": "X:0_Y:0",
+      "canPlace": true,
+      "hasBuilding": false,
+      "building_id": null
+    },
+    {
+      "x": 1,
+      "y": 0,
+      "gridID": "X:1_Y:0",
+      "canPlace": true,
+      "hasBuilding": false,
+      "building_id": null
+    },
+    {
+      "x": 2,
+      "y": 0,
+      "gridID": "X:2_Y:0",
+      "canPlace": true,
+      "hasBuilding": false,
+      "building_id": null
+    },
+    {
+      "x": 3,
+      "y": 0,
+      "gridID": "X:3_Y:0",
+      "canPlace": true,
+      "hasBuilding": false,
+      "building_id": null
+    },
+    {
+      "x": 4,
+      "y": 0,
+      "gridID": "X:4_Y:0",
+      "canPlace": true,
+      "hasBuilding": false,
+      "building_id": null
+    },
+    {
+      "x": 0,
+      "y": 1,
+      "gridID": "X:0_Y:1",
+      "canPlace": true,
+      "hasBuilding": false,
+      "building_id": null
+    },
+    {
+      "x": 1,
+      "y": 1,
+      "gridID": "X:1_Y:1",
+      "canPlace": true,
+      "hasBuilding": false,
+      "building_id": null
+    },
+    {
+      "x": 2,
+      "y": 1,
+      "gridID": "X:2_Y:1",
+      "canPlace": true,
+      "hasBuilding": false,
+      "building_id": null
+    },
+    {
+      "x": 3,
+      "y": 1,
+      "gridID": "X:3_Y:1",
+      "canPlace": true,
+      "hasBuilding": false,
+      "building_id": null
+    },
+    {
+      "x": 4,
+      "y": 1,
+      "gridID": "X:4_Y:1",
+      "canPlace": true,
+      "hasBuilding": false,
+      "building_id": null
+    },
+    {
+      "x": 0,
+      "y": 2,
+      "gridID": "X:0_Y:2",
+      "canPlace": true,
+      "hasBuilding": false,
+      "building_id": null
+    },
+    {
+      "x": 1,
+      "y": 2,
+      "gridID": "X:1_Y:2",
+      "canPlace": true,
+      "hasBuilding": false,
+      "building_id": null
+    },
+    {
+      "x": 2,
+      "y": 2,
+      "gridID": "X:2_Y:2",
+      "canPlace": true,
+      "hasBuilding": false,
+      "building_id": null
+    },
+    {
+      "x": 3,
+      "y": 2,
+      "gridID": "X:3_Y:2",
+      "canPlace": true,
+      "hasBuilding": false,
+      "building_id": null
+    },
+    {
+      "x": 4,
+      "y": 2,
+      "gridID": "X:4_Y:2",
+      "canPlace": true,
+      "hasBuilding": false,
+      "building_id": null
+    },
+    {
+      "x": 0,
+      "y": 3,
+      "gridID": "X:0_Y:3",
+      "canPlace": true,
+      "hasBuilding": false,
+      "building_id": null
+    },
+    {
+      "x": 1,
+      "y": 3,
+      "gridID": "X:1_Y:3",
+      "canPlace": true,
+      "hasBuilding": false,
+      "building_id": null
+    },
+    {
+      "x": 2,
+      "y": 3,
+      "gridID": "X:2_Y:3",
+      "canPlace": true,
+      "hasBuilding": false,
+      "building_id": null
+    },
+    {
+      "x": 3,
+      "y": 3,
+      "gridID": "X:3_Y:3",
+      "canPlace": true,
+      "hasBuilding": false,
+      "building_id": null
+    },
+    {
+      "x": 4,
+      "y": 3,
+      "gridID": "X:4_Y:3",
+      "canPlace": true,
+      "hasBuilding": false,
+      "building_id": null
+    },
+    {
+      "x": 0,
+      "y": 4,
+      "gridID": "X:0_Y:4",
+      "canPlace": true,
+      "hasBuilding": false,
+      "building_id": null
+    },
+    {
+      "x": 1,
+      "y": 4,
+      "gridID": "X:1_Y:4",
+      "canPlace": true,
+      "hasBuilding": false,
+      "building_id": null
+    },
+    {
+      "x": 2,
+      "y": 4,
+      "gridID": "X:2_Y:4",
+      "canPlace": true,
+      "hasBuilding": false,
+      "building_id": null
+    },
+    {
+      "x": 3,
+      "y": 4,
+      "gridID": "X:3_Y:4",
+      "canPlace": true,
+      "hasBuilding": false,
+      "building_id": null
+    },
+    {
+      "x": 4,
+      "y": 4,
+      "gridID": "X:4_Y:4",
+      "canPlace": true,
+      "hasBuilding": false,
+      "building_id": null
+    }
+  ]
+}
