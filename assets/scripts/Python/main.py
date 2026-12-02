@@ -10,12 +10,16 @@ from flask_cors import CORS
 app = Flask(__name__)
 CORS(app)
 
-game_width = 5
-game_height = 5
+game_width = 10
+game_height = 10
 
 registeredIDs = set()
 
 path = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "data", "saves"))
+default_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "data", "default", "default-savegame.json"))
+building_catalog_path = os.path.abspath(os.path.join(
+    os.path.dirname(__file__), "..", "..", "data", "configs", "default", "building-catalog.json"
+))
 
 
 def createjsonfile(user_cookie):
@@ -24,8 +28,6 @@ def createjsonfile(user_cookie):
     if not os.path.exists(target):
         with open(target, "w", encoding="utf-8") as f:
             json.dump({"registeredUserCookies": list(registeredIDs)}, f)
-
-createjsonfile("John")
 
 @app.route('/readjsonfile')
 def readjsonfile():
@@ -69,97 +71,10 @@ def is_valid_save_cookie(user_cookie):
 
 
 def get_building_catalog():
-    return {
-        "water_plant": {
-            "name": "Water production plant",
-            "description": "Produces water for the city.",
-            "icon": "💧",
-            "config": {
-                "size": {"width": 1, "height": 1},
-                "cost": 120,
-                "effects": {
-                    "water_production": 30,
-                    "electricity_consumption": 6,
-                    "carbon_emission": 2,
-                    "money_outcome": 12
-                }
-            }
-        },
-        "power_plant": {
-            "name": "Power plant",
-            "description": "Produces electricity for the city.",
-            "icon": "⚡",
-            "config": {
-                "size": {"width": 1, "height": 1},
-                "cost": 180,
-                "effects": {
-                    "electricity_production": 50,
-                    "carbon_emission": 20,
-                    "money_outcome": 15
-                }
-            }
-        },
-        "house": {
-            "name": "House",
-            "description": "Adds citizens and increases city consumption.",
-            "icon": "🏠",
-            "config": {
-                "size": {"width": 1, "height": 1},
-                "cost": 80,
-                "effects": {
-                    "city_population": 10,
-                    "water_consumption": 5,
-                    "electricity_consumption": 8,
-                    "carbon_emission": 1,
-                    "money_income": 20
-                }
-            }
-        },
-        "shop": {
-            "name": "Shop",
-            "description": "Creates income and uses city resources.",
-            "icon": "🛒",
-            "config": {
-                "size": {"width": 1, "height": 1},
-                "cost": 100,
-                "effects": {
-                    "money_income": 25,
-                    "electricity_consumption": 10,
-                    "water_consumption": 4,
-                    "carbon_emission": 3
-                }
-            }
-        },
-        "park": {
-            "name": "Park",
-            "description": "Reduces carbon emission and improves the city.",
-            "icon": "🌳",
-            "config": {
-                "size": {"width": 1, "height": 1},
-                "cost": 60,
-                "effects": {
-                    "carbon_emission": -5,
-                    "water_consumption": 2,
-                    "money_outcome": 4
-                }
-            }
-        },
-        "factory": {
-            "name": "Factory",
-            "description": "Creates income but increases pollution.",
-            "icon": "🏭",
-            "config": {
-                "size": {"width": 1, "height": 1},
-                "cost": 200,
-                "effects": {
-                    "money_income": 40,
-                    "electricity_consumption": 18,
-                    "water_consumption": 10,
-                    "carbon_emission": 25
-                }
-            }
-        }
-    }
+    if not os.path.exists(building_catalog_path):
+        return {}
+    with open(building_catalog_path, "r", encoding="utf-8") as file:
+        return json.load(file)
 
 
 def get_default_city_parameters():
@@ -293,8 +208,8 @@ def normalize_game_state(state, user_cookie):
     normalized = {
         "save_version": 1,
         "user_cookie": user_cookie,
-        "created_at": source.get("created_at", datetime.now(timezone.utc).isoformat()),
-        "updated_at": source.get("updated_at", datetime.now(timezone.utc).isoformat()),
+        "created_at": source.get("created_at") or datetime.now(timezone.utc).isoformat(),
+        "updated_at": source.get("updated_at") or datetime.now(timezone.utc).isoformat(),
         "game_area": {
             "width": width,
             "height": height
@@ -311,7 +226,11 @@ def read_game_state(user_cookie):
     os.makedirs(directory, exist_ok=True)
     target = os.path.join(directory, f"{user_cookie}-savegame.json")
     if not os.path.exists(target):
-        state = normalize_game_state({}, user_cookie)
+        default_state = {}
+        if os.path.exists(default_path):
+            with open(default_path, "r", encoding="utf-8") as file:
+                default_state = json.load(file)
+        state = normalize_game_state(default_state, user_cookie)
         write_game_state(user_cookie, state)
         return state
     with open(target, "r", encoding="utf-8") as file:
@@ -351,6 +270,41 @@ def get_game_state():
             "game_state": state,
             "building_catalog": get_building_catalog()
         })
+    except Exception as error:
+        return json_error(str(error), 500)
+
+
+# GET /get_city_parameter?user_cookie=<cookie>&parameter=water_consumption
+# GET /get_city_parameter?user_cookie=<cookie>&parameters=water_production,water_consumption
+# GET /get_city_parameter?user_cookie=<cookie>
+#
+# Reads <cookie>-savegame.json and returns city_parameters from it.
+@app.route("/get_city_parameter")
+def get_city_parameter():
+    user_cookie = get_request_user_cookie()
+    if not is_valid_save_cookie(user_cookie):
+        return json_error("Invalid user_cookie", 400)
+    try:
+        state = read_game_state(user_cookie)
+        parameters = state.get("city_parameters", {})
+        requested_many = request.args.get("parameters")
+        requested = request.args.get("parameter")
+        if requested_many:
+            keys = [key.strip() for key in requested_many.split(",") if key.strip()]
+            return jsonify({
+                "success": True,
+                "parameters": {key: parameters.get(key) for key in keys}
+            })
+        if requested:
+            if requested not in parameters:
+                return json_error(f"Unknown parameter: {requested}", 404)
+            return jsonify({
+                "success": True,
+                "parameter": requested,
+                "value": parameters[requested],
+                "parameters": {requested: parameters[requested]}
+            })
+        return jsonify({"success": True, "parameters": parameters})
     except Exception as error:
         return json_error(str(error), 500)
 
