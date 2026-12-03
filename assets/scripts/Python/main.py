@@ -21,6 +21,9 @@ building_catalog_path = os.path.abspath(os.path.join(
     os.path.dirname(__file__), "..", "..", "data", "configs", "default", "building-catalog.json"
 ))
 
+_building_catalog_cache = None
+_building_catalog_mtime = None
+
 
 def createjsonfile(user_cookie):
     os.makedirs(os.path.abspath(path), exist_ok=True)
@@ -52,16 +55,6 @@ def page_not_found(error):
     return jsonify({"success": False, "error": error}), 404
 
 
-@app.route("/")
-def home():
-    return "Welcome to the homepage!"
-
-
-@app.route("/get_new_user")
-def get_new_user():
-    return "a"
-
-
 def get_save_directory():
     return path
 
@@ -69,15 +62,23 @@ def get_save_directory():
 def is_valid_save_cookie(user_cookie):
     return isinstance(user_cookie, str) and re.fullmatch(r"[0-9A-Za-z]{12}", user_cookie) is not None
 
-
 def get_building_catalog():
-    if not os.path.exists(building_catalog_path):
+    global _building_catalog_cache, _building_catalog_mtime
+    try:
+        mtime = os.path.getmtime(building_catalog_path)
+    except OSError:
         return {}
-    with open(building_catalog_path, "r", encoding="utf-8") as file:
-        return json.load(file)
+    if _building_catalog_cache is None or mtime != _building_catalog_mtime:
+        with open(building_catalog_path, "r", encoding="utf-8") as file:
+            _building_catalog_cache = json.load(file)
+        _building_catalog_mtime = mtime
+    return _building_catalog_cache
 
 
 def get_default_city_parameters():
+    """
+    :return: all required city parameters
+    """
     return {
         "city_population": 0,
         "water_production": 0,
@@ -221,11 +222,19 @@ def normalize_game_state(state, user_cookie):
     return normalized
 
 
+def read_savegame_file(user_cookie):
+    target = os.path.join(get_save_directory(), f"{user_cookie}-savegame.json")
+    if not os.path.exists(target):
+        return None
+    with open(target, "r", encoding="utf-8") as file:
+        return json.load(file)
+
+
 def read_game_state(user_cookie):
     directory = get_save_directory()
     os.makedirs(directory, exist_ok=True)
-    target = os.path.join(directory, f"{user_cookie}-savegame.json")
-    if not os.path.exists(target):
+    state = read_savegame_file(user_cookie)
+    if state is None:
         default_state = {}
         if os.path.exists(default_path):
             with open(default_path, "r", encoding="utf-8") as file:
@@ -233,8 +242,6 @@ def read_game_state(user_cookie):
         state = normalize_game_state(default_state, user_cookie)
         write_game_state(user_cookie, state)
         return state
-    with open(target, "r", encoding="utf-8") as file:
-        state = json.load(file)
     return normalize_game_state(state, user_cookie)
 
 
@@ -274,19 +281,19 @@ def get_game_state():
         return json_error(str(error), 500)
 
 
-# GET /get_city_parameter?user_cookie=<cookie>&parameter=water_consumption
-# GET /get_city_parameter?user_cookie=<cookie>&parameters=water_production,water_consumption
-# GET /get_city_parameter?user_cookie=<cookie>
-#
-# Reads <cookie>-savegame.json and returns city_parameters from it.
 @app.route("/get_city_parameter")
 def get_city_parameter():
     user_cookie = get_request_user_cookie()
     if not is_valid_save_cookie(user_cookie):
         return json_error("Invalid user_cookie", 400)
     try:
-        state = read_game_state(user_cookie)
-        parameters = state.get("city_parameters", {})
+        state = read_savegame_file(user_cookie)
+        if state is None:
+            state = read_game_state(user_cookie)
+        parameters = state.get("city_parameters")
+        if not isinstance(parameters, dict) or not parameters:
+            state = read_game_state(user_cookie)
+            parameters = state.get("city_parameters", {})
         requested_many = request.args.get("parameters")
         requested = request.args.get("parameter")
         if requested_many:

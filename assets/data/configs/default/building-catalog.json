@@ -189,6 +189,7 @@
     "name": "Detached house",
     "description": "A small home for citizens.",
     "icon": "🏠",
+    "image": "assets/images/detached_house.png",
     "config": {
       "size": { "width": 1, "height": 1 },
       "cost": 70,
@@ -205,6 +206,7 @@
     "name": "Row house",
     "description": "Housing for several families.",
     "icon": "🏘️",
+    "image": "assets/images/row_house.png",
     "config": {
       "size": { "width": 1, "height": 1 },
       "cost": 140,
@@ -221,6 +223,7 @@
     "name": "Apartment building",
     "description": "Large housing for many citizens.",
     "icon": "🏢",
+    "image": "assets/images/apartment_building.png",
     "config": {
       "size": { "width": 1, "height": 1 },
       "cost": 260,
