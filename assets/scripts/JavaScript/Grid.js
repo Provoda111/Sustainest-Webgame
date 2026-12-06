@@ -1,88 +1,78 @@
+export default class Grid {
+    static activeInfoBoxGrid = null;
 
-
-export default class Grid{
-    /**
-     * Purpose of this class is to control what happens in its own grid.
-     * Grid contains a building and has a parameter that sets a rule, can it have a building on it or no
-     *
-     * @param {number} x_coordinate x coordinate for grid
-     * @param {number} y_coordinate y coordinate for grid
-     * @param {Boolean} canPlace if T
-     * @param {Boolean} hasBuilding
-     * @param  building
-     */
-    constructor(x_coordinate, y_coordinate, canPlace, hasBuilding, building = undefined) {
+    constructor(x_coordinate, y_coordinate, canPlace, hasBuilding, building = null) {
         this.x_coordinate = x_coordinate;
         this.y_coordinate = y_coordinate;
-        this.gridID = `X:${this.x_coordinate}_Y:${y_coordinate}`;
+        this.gridID = `X:${this.x_coordinate}_Y:${this.y_coordinate}`;
         this.canPlace = canPlace;
         this.hasBuilding = hasBuilding;
         this.building = building;
         this.html_element = undefined;
+        this.infoBoxElement = null;
     }
 
-    /**
-     * Final initialization of the grid element. Sets up all required variables and data to an element.
-     * initGrid() adds to HTML element class name, id, dataset "x" and dataset "y", eventListeners
-     * @param {HTMLDivElement} elementToAssign
-     * @returns
-     */
     initGrid(elementToAssign) {
-
-        // region Assigning parameters
-        this.html_element = elementToAssign
+        this.html_element = elementToAssign;
         this.html_element.className = 'grid-cell';
-        this.html_element.id = this.gridID
+        this.html_element.id = this.gridID;
         this.html_element.dataset.x = String(this.x_coordinate);
         this.html_element.dataset.y = String(this.y_coordinate);
-        // endregion
 
-        // region Assigning eventListeners
         this.html_element.addEventListener('contextmenu', (event) => {
             event.preventDefault();
-            console.log('clicked on grid with ID ' + this.Coordinates());
             this.createInfoBox();
-        })
-
-        // endregion
+        });
     }
 
-
     getBuilding() {
-
+        return this.building;
     }
 
     removeBuilding() {
-        if (!this.hasBuilding) { return Error.sendError(`Grid ${this.gridID} hasn't any building`)}
-        try {
-            this.hasBuilding = false;
-            this.building = NaN;
+        if (!this.hasBuilding) {
+            throw new Error(`Grid ${this.gridID} hasn't any building`);
         }
-        catch (error) {
-            return Error.sendError(error)
+        this.hasBuilding = false;
+        this.building = null;
+        this.canPlace = true;
+        if (this.html_element) {
+            this.html_element.textContent = "";
+            this.html_element.dataset.hasBuilding = "false";
+            this.html_element.dataset.canPlace = "true";
+            delete this.html_element.dataset.buildingId;
+            delete this.html_element.dataset.buildingType;
         }
     }
 
     addBuilding(building) {
-        if (this.hasBuilding) { return Error.sendError(`Grid ${this.gridID} has already a building`); }
-        if (!this.canPlace) { return Error.sendError('Grid ${this.gridID} cannot have any building'); }
+        if (this.hasBuilding) {
+            throw new Error(`Grid ${this.gridID} already has a building`);
+        }
+        if (!this.canPlace) {
+            throw new Error(`Grid ${this.gridID} cannot have any building`);
+        }
 
         this.hasBuilding = true;
+        this.canPlace = false;
         this.building = building;
     }
 
-    // region Grid info box
     createInfoBox() {
-        if (this.infoBoxElement) {
-            return console.log("lol");
+        if (Grid.activeInfoBoxGrid && Grid.activeInfoBoxGrid !== this) {
+            Grid.activeInfoBoxGrid.removeInfoBox();
         }
+        if (this.infoBoxElement) {
+            this.removeInfoBox();
+            return;
+        }
+
         const rect = this.html_element.getBoundingClientRect();
         const offsetRight = 10;
 
         const info_box_outer = document.createElement("div");
         info_box_outer.className = "grid-cell-info-box";
-        // Bigger than the 50px cell and placed slightly to its right
-        info_box_outer.style.minWidth = `${Math.max(rect.width * 3.2, 170)}px`;
+        info_box_outer.style.minWidth = `${Math.max(rect.width * 3.2, 200)}px`;
         info_box_outer.style.left = `${rect.right + offsetRight}px`;
         info_box_outer.style.top = `${rect.top}px`;
 
@@ -107,15 +97,13 @@ export default class Grid{
         }
 
         const gridPlaceable_info_text = document.createElement("p");
-        const placeableLabel = !this.canPlace
-            ? "You cannot install a building on this grid cell"
-            : this.hasBuilding
-                ? "You can install a building on this grid cell, but it already contains a building"
+        const placeableLabel = this.hasBuilding
+            ? "Contains a building"
+            : !this.canPlace
+                ? "You cannot install a building on this grid cell"
                 : "You can install a building on this grid cell";
         gridPlaceable_info_text.textContent = `Placeable: ${placeableLabel}`;
 
-
-        // Adding to info box HTML element childrens with required info
         info_box_outer.appendChild(info_box_outer_closeButton);
         info_box_outer.appendChild(gridID_info_text);
         info_box_outer.appendChild(gridBuilding_info_text);
@@ -124,23 +112,52 @@ export default class Grid{
         }
         info_box_outer.appendChild(gridPlaceable_info_text);
 
+        if (this.hasBuilding && this.building?.config?.effects) {
+            const effects = this.building.config.effects;
+            const effectEntries = Object.entries(effects);
+            if (effectEntries.length > 0) {
+                const effectLabels = {
+                    city_population: ["Population", "citizens"],
+                    water_production: ["Water production", "m³"],
+                    water_consumption: ["Water usage", "m³"],
+                    electricity_production: ["Electricity production", "MW"],
+                    electricity_consumption: ["Electricity usage", "MW"],
+                    money_income: ["Income", "€"],
+                    money_outcome: ["Upkeep", "€"],
+                    carbon_emission: ["CO2 emission", "t"]
+                };
+
+                const list = document.createElement("ul");
+                list.className = "building-info-effects";
+                for (const [key, value] of effectEntries) {
+                    const [label, unit] = effectLabels[key] ?? [key, ""];
+                    const li = document.createElement("li");
+                    li.textContent = `${label}: ${value} ${unit}`.trim();
+                    list.appendChild(li);
+                }
+                info_box_outer.appendChild(list);
+            }
+        }
+
         document.body.appendChild(info_box_outer);
         this.infoBoxElement = info_box_outer;
+        Grid.activeInfoBoxGrid = this;
 
-        // Keep inside right/bottom viewport edges
         const boxRect = info_box_outer.getBoundingClientRect();
         if (boxRect.right > window.innerWidth - 8) {
-            info_box_outer.style.left = `${Math.max(8, window.innerWidth - boxRect.width - 8)}px`;
+            info_box_outer.style.left = `${Math.max(8, rect.left - boxRect.width - offsetRight)}px`;
         }
         if (boxRect.bottom > window.innerHeight - 8) {
             info_box_outer.style.top = `${Math.max(8, window.innerHeight - boxRect.height - 8)}px`;
         }
+
         if (this.hasBuilding) {
             const info_box_outer_removeButton = document.createElement("button");
             info_box_outer_removeButton.type = "button";
             info_box_outer_removeButton.className = "grid-cell-info-box-removeButton";
             info_box_outer_removeButton.textContent = "Remove building";
             info_box_outer_removeButton.addEventListener("click", () => {
+                this.removeInfoBox();
                 this.html_element.dispatchEvent(new CustomEvent("grid-remove-building", {
                     bubbles: true,
                     detail: {
@@ -158,19 +175,15 @@ export default class Grid{
             this.infoBoxElement.remove();
             this.infoBoxElement = null;
         }
+        if (Grid.activeInfoBoxGrid === this) {
+            Grid.activeInfoBoxGrid = null;
+        }
     }
 
-    //TODO: Implement some logic to this function
     showInfo() {
         return `${this.gridID} — ${this.hasBuilding && this.building?.name ? this.building.name : "Empty"}`;
     }
-    // endregion
 
-    /**
-     *
-     * @returns {string} Grid coordinates in format "x: {x coordinate} y: {y coordinate}"
-     * @constructor
-     */
     Coordinates() {
         return `| Coordinates: X: ${this.x_coordinate} Y: ${this.y_coordinate} |`;
     }

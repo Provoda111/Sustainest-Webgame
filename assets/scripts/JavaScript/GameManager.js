@@ -1,364 +1,458 @@
-/*
-Code Author: Gleb Balajev
-Main purpose of this class is to interact with other classes and objects and maintain their interaction,
-maintaining the game's correct work. This class sends to/gets from a server variables and other technical
-information for game's correct work.
-*/
-
+import Grid from "./Grid.js";
+import BuildingButton from "./BuildingButton.js";
 import Building from "./Building.js";
 
-const SERVER_URL = "http://127.0.0.1:3000";
-
-export default class GameManager {
+class GameManager {
+    static COOKIE_NAME = "user_cookie";
+    static SHORT_ID_LENGTH = 12;
+    static SHORT_ID_REGEX = /^[0-9A-Za-z]{12}$/;
+    static BLOCKED_USER_IDS = new Set(["000000000000"]);
     constructor() {
-        this.userCookie = window.city?.userCookie ?? "";
-        this.gameState = null;
-        this.gameWidth = NaN;
-        this.gameHeight = NaN;
+        this.buildingButtons = [];
+        this.selectedBuildingButton = null;
+        this.selectedTool = null;
+        this.cursorPreviewElement = null;
+        this.grids = [];
         this.buildingCatalog = {};
-        this.buildings = [];
-        this.buildingsByKey = new Map();
-        this.gridsByKey = new Map();
-        this.selectedTool = "road";
-        this.isBusy = false;
-        this.uiInitialized = false;
-        this.canvas = document.getElementById("game-canvas");
-        this.context = this.canvas?.getContext("2d") ?? null;
-        this.statusElement = document.getElementById("status-message");
-        this.toolButtons = Array.from(document.querySelectorAll(".tool-btn"));
-        this.cellSize = 0;
-        this.gridOrigin = { x: 0, y: 0 };
-        this.gridCanvas = document.createElement("canvas");
-        this.gridContext = this.gridCanvas.getContext("2d");
-        this.buildingFont = "";
-        this.drawPending = false;
-        this.canvasClickReady = false;
-        this.buildingImages = {};
+
+        this.setupMapCursorPreview();
+        this.setupGlobalInfoBoxClose();
+    }
+
+    async initGame() {
+        const user_cookie = this.getServerUserId();
+        const response = await this.fetchWithServer(`get_game_state?user_cookie=${encodeURIComponent(user_cookie)}`);
+        const game_state = response.game_state;
+        const catalog = response.building_catalog;
+
+        this.buildingCatalog = catalog;
+        this.createBuildingCatalog(catalog);
+        this.createGridCells(game_state.game_area.width, game_state.game_area.height);
+        this.loadSaveGame(game_state);
+    }
+
+    renderBuildingIcon(element, icon) {
+        element.replaceChildren();
+        if (!icon) {
+            return;
+        }
+        const isImagePath = /\.(png|jpe?g|gif|svg|webp)$/i.test(icon) || icon.includes("/");
+        if (isImagePath) {
+            const img = document.createElement("img");
+            img.src = icon;
+            img.alt = "";
+            img.className = "building-icon-img";
+            element.appendChild(img);
+        } else {
+            element.textContent = icon;
+        }
+    }
+
+    loadSaveGame(game_state) {
+        if (!game_state) {
+            return;
+        }
+
+        const buildingMap = new Map();
+        for (const bld of game_state.buildings || []) {
+            buildingMap.set(bld.building_id, bld);
+        }
+
+        for (const savedGrid of game_state.grids || []) {
+            const targetGrid = this.grids.find((g) => g.gridID === savedGrid.gridID);
+            if (!targetGrid) {
+                continue;
+            }
+
+            targetGrid.canPlace = Boolean(savedGrid.canPlace);
+            targetGrid.html_element.dataset.canPlace = String(targetGrid.canPlace);
+
+            if (savedGrid.hasBuilding && savedGrid.building_id) {
+                const bldData = buildingMap.get(savedGrid.building_id);
+                if (bldData) {
+                    const catalogEntry = this.buildingCatalog[bldData.type] || {};
+                    const restoredBuilding = new Building(
+                        bldData.building_id,
+                        bldData.type,
+                        catalogEntry.category || bldData.category || "",
+                        bldData.name || catalogEntry.name || bldData.type,
+                        bldData.description || catalogEntry.description || "",
+                        bldData.icon || catalogEntry.icon || "",
+                        bldData.config || catalogEntry.config || {},
+                        savedGrid.x,
+                        savedGrid.y
+                    );
+
+                    targetGrid.canPlace = true;
+                    targetGrid.addBuilding(restoredBuilding);
+                    targetGrid.html_element.dataset.hasBuilding = "true";
+                    targetGrid.html_element.dataset.canPlace = "false";
+                    targetGrid.html_element.dataset.buildingId = restoredBuilding.building_id;
+                    targetGrid.html_element.dataset.buildingType = restoredBuilding.type;
+                    // void: building icon is shown on grid here
+                    this.renderBuildingIcon(targetGrid.html_element, restoredBuilding.icon);
+                }
+            } else {
+                targetGrid.hasBuilding = false;
+                targetGrid.building = null;
+                targetGrid.html_element.dataset.hasBuilding = "false";
+                targetGrid.html_element.replaceChildren();
+            }
+        }
     }
 
     async fetchWithServer(address, options = {}) {
+        const server_url = "http://127.0.0.1:3000";
         try {
-            const response = await fetch(`${SERVER_URL}/${address}`, options);
-            const data = await response.json().catch(() => null);
+            const response = await fetch(`${server_url}/${address}`, options);
             if (!response.ok) {
-                return { success: false, error: data?.error ?? `Server error ${response.status}` };
+                throw new Error("error");
             }
+            const data = await response.json();
             return data;
         }
         catch (error) {
-            return { success: false, error: error.message };
+            throw new Error("error");
         }
     }
 
     async createGameWorld() {
-        this.updateStatus("Loading city...");
-        const data = await this.fetchWithServer(
-            `get_game_state?user_cookie=${encodeURIComponent(this.userCookie)}`
-        );
+        const data = await this.fetchWithServer('get_game_area');
+        const game_width = data.game_width;
+        const game_height = data.game_height;
 
-        if (!data?.success) {
-            this.updateStatus(`Could not load city: ${data?.error ?? "server unavailable"}`);
-            window.city?.updateAll?.().catch(() => {});
-            return;
-        }
-
-        this.buildingCatalog = data.building_catalog ?? {};
-        this.loadBuildingImages();
-        this.setGameState(data.game_state);
-        this.setupCanvas();
-        this.setupToolButtons();
-        this.scheduleDraw();
-        this.updateStatus("City loaded");
+        this.createGridCells(game_width, game_height);
     }
 
-    loadBuildingImages() {
-        this.buildingImages = {};
-        for (const [type, info] of Object.entries(this.buildingCatalog)) {
-            if (!info.image) {
-                continue;
-            }
-            const image = new Image();
-            image.addEventListener("load", () => this.scheduleDraw());
-            image.src = info.image;
-            this.buildingImages[type] = image;
-        }
-    }
+    createGridCells(game_width, game_height) {
+        const gridsElement = document.getElementById("game-canvas");
+        const fragment = document.createDocumentFragment();
 
-    setGameState(gameState) {
-        this.gameState = gameState;
-        this.gameWidth = gameState?.game_area?.width ?? 10;
-        this.gameHeight = gameState?.game_area?.height ?? 10;
-        this.buildings = (gameState?.buildings ?? []).map((building) => new Building(building));
-        this.buildingsByKey.clear();
-        for (const building of this.buildings) {
-            this.buildingsByKey.set(`${building.x},${building.y}`, building);
-        }
-        this.gridsByKey.clear();
-        for (const grid of gameState?.grids ?? []) {
-            this.gridsByKey.set(`${grid.x},${grid.y}`, grid);
-        }
-    }
+        gridsElement.replaceChildren();
+        this.grids = [];
 
-    setupCanvas() {
-        if (!this.canvas || !this.context) {
-            this.updateStatus("Canvas not found");
-            return;
-        }
+        for (let y = 0; y < game_height; y++) {
+            for (let x = 0; x < game_width; x++) {
+                const new_grid = new Grid(x, y, true, false);
+                new_grid.initGrid(document.createElement('div'));
+                new_grid.html_element.id = `X:${x}_Y:${y}`;
 
-        this.cellSize = Math.min(this.canvas.width / this.gameWidth, this.canvas.height / this.gameHeight);
-        this.gridOrigin = {
-            x: (this.canvas.width - this.cellSize * this.gameWidth) / 2,
-            y: (this.canvas.height - this.cellSize * this.gameHeight) / 2
-        };
-        this.buildingFont = `${Math.floor(this.cellSize * 0.45)}px "Segoe UI Emoji", "Apple Color Emoji", sans-serif`;
-        this.gridCanvas.width = this.canvas.width;
-        this.gridCanvas.height = this.canvas.height;
-        this.buildGridLayer();
+                new_grid.html_element.addEventListener("click", () => {
+                    this.checkGridAvailability(new_grid);
+                });
 
-        if (!this.canvasClickReady) {
-            this.canvasClickReady = true;
-            this.canvas.addEventListener("click", (event) => this.handleCanvasClick(event));
-        }
-    }
+                new_grid.html_element.addEventListener("grid-remove-building", () => {
+                    this.deleteBuilding(new_grid);
+                });
 
-    buildGridLayer() {
-        if (!this.gridContext) {
-            return;
-        }
-
-        const ctx = this.gridContext;
-        const size = this.cellSize;
-        const origin = this.gridOrigin;
-
-        ctx.clearRect(0, 0, this.gridCanvas.width, this.gridCanvas.height);
-        ctx.fillStyle = "#4caf50";
-        ctx.fillRect(0, 0, this.gridCanvas.width, this.gridCanvas.height);
-
-        for (let y = 0; y < this.gameHeight; y++) {
-            for (let x = 0; x < this.gameWidth; x++) {
-                const px = origin.x + x * size;
-                const py = origin.y + y * size;
-                ctx.fillStyle = (x + y) % 2 === 0 ? "#5cb860" : "#54ae58";
-                ctx.fillRect(px, py, size, size);
-                ctx.strokeStyle = "rgba(0, 0, 0, 0.22)";
-                ctx.lineWidth = 1;
-                ctx.strokeRect(px + 0.5, py + 0.5, size - 1, size - 1);
+                this.grids.push(new_grid);
+                fragment.appendChild(new_grid.html_element);
             }
         }
-
-        ctx.strokeStyle = "#1b5e20";
-        ctx.lineWidth = 3;
-        ctx.strokeRect(origin.x, origin.y, this.gameWidth * size, this.gameHeight * size);
+        gridsElement.appendChild(fragment);
+        gridsElement.style.setProperty('--game-width', String(game_width));
+        gridsElement.style.setProperty('--game-height', String(game_height));
     }
 
-    setupToolButtons() {
-        /*
-        if (this.uiInitialized) {
+    async checkGridAvailability(grid) {
+        if (!this.selectedBuildingButton || !this.selectedTool) {
             return;
-        }*/
-        this.uiInitialized = true;
-
-        for (const button of this.toolButtons) {
-            button.addEventListener("click", () => {
-                for (const item of this.toolButtons) {
-                    item.classList.remove("active");
-                }
-                button.classList.add("active");
-                this.selectedTool = button.dataset.tool ?? "road";
-                this.updateStatus(`Selected: ${button.textContent.trim()}`);
-            });
         }
 
-        const activeButton = this.toolButtons.find((button) => button.classList.contains("active"));
-        this.selectedTool = activeButton?.dataset.tool ?? "road";
+        const user_cookie = this.getServerUserId();
+        const params = new URLSearchParams({
+            gridID: grid.html_element.id,
+            user_cookie: user_cookie
+        });
+
+        const grid_info = await this.fetchWithServer(`get_grid_info?${params.toString()}`);
+
+        if (grid_info && grid_info.canPlace && !grid_info.hasBuilding) {
+            await this.registerNewBuilding(grid, this.selectedBuildingButton.attachedBuilding);
+        }
     }
 
-    handleCanvasClick(event) {
-        if (!this.gameState || !this.canvas || this.isBusy) {
+    checkSaveFile() {
+
+    }
+
+    checkForSaveFile() {
+        const user_cookie = this.getOrCreateUserIdCookie();
+        console.log(user_cookie);
+        this.createSaveFile(user_cookie);
+    }
+
+    async getBuildingCatalog() {
+        const catalog = await this.fetchWithServer('get_building_catalog');
+        this.buildingCatalog = catalog;
+        this.createBuildingCatalog(catalog);
+    }
+
+    createBuildingCatalog(building_catalog) {
+        const building_panel = document.getElementById('tools-panel');
+        building_panel.replaceChildren();
+        let building_categories = new Set();
+        this.buildingButtons = [];
+
+        for (const [buildingType, building] of Object.entries(building_catalog)) {
+            const category = building.category.trim();
+            const new_building = new Building(
+                `${buildingType}-001`,
+                buildingType,
+                category,
+                building.name,
+                building.description,
+                building.icon,
+                building.config
+            );
+
+            const new_building_button = new BuildingButton(
+                new_building,
+                (clickedBtn) => this.selectBuildingButton(clickedBtn),
+                building_panel
+            );
+            this.buildingButtons.push(new_building_button);
+
+            if (!building_categories.has(category)) {
+                building_categories.add(category);
+                this.createBuildingCategory(building_panel, category);
+            }
+
+            const building_category_div = document.getElementById(`bld-category-${category}`);
+            building_category_div.appendChild(new_building_button.html_element);
+        }
+    }
+
+    selectBuildingButton(buttonInstance) {
+        if (this.selectedBuildingButton === buttonInstance) {
+            buttonInstance.setSelected(false);
+            this.selectedBuildingButton = null;
+            this.selectedTool = null;
+            if (this.cursorPreviewElement) {
+                this.cursorPreviewElement.style.display = "none";
+            }
             return;
         }
 
-        const rect = this.canvas.getBoundingClientRect();
-        const scaleX = this.canvas.width / rect.width;
-        const scaleY = this.canvas.height / rect.height;
-        const canvasX = (event.clientX - rect.left) * scaleX;
-        const canvasY = (event.clientY - rect.top) * scaleY;
-        const x = Math.floor((canvasX - this.gridOrigin.x) / this.cellSize);
-        const y = Math.floor((canvasY - this.gridOrigin.y) / this.cellSize);
+        this.buildingButtons.forEach((btn) => btn.setSelected(false));
+        buttonInstance.setSelected(true);
+        this.selectedBuildingButton = buttonInstance;
+        this.selectedTool = buttonInstance.attachedBuilding.type;
 
-        if (x < 0 || x >= this.gameWidth || y < 0 || y >= this.gameHeight) {
-            return;
+        if (this.cursorPreviewElement) {
+            this.renderBuildingIcon(this.cursorPreviewElement, buttonInstance.attachedBuilding.icon || "");
         }
+    }
 
-        const key = `${x},${y}`;
+    setupMapCursorPreview() {
+        const mapArea = document.querySelector(".map-area");
+        if (!mapArea) return;
 
-        if (this.selectedTool === "bulldoze") {
-            const building = this.buildingsByKey.get(key);
-            if (!building) {
-                this.updateStatus("No building on this grid");
+        const preview = document.createElement("div");
+        preview.className = "cursor-building-preview";
+        preview.style.display = "none";
+        document.body.appendChild(preview);
+        this.cursorPreviewElement = preview;
+
+        mapArea.addEventListener("mouseenter", () => {
+            if (this.selectedBuildingButton) {
+                this.renderBuildingIcon(preview, this.selectedBuildingButton.attachedBuilding.icon || "");
+                preview.style.display = "block";
+            }
+        });
+
+        mapArea.addEventListener("mousemove", (event) => {
+            if (!this.selectedBuildingButton) {
+                preview.style.display = "none";
                 return;
             }
-            this.removeBuilding(building.building_id);
-            return;
-        }
+            preview.style.display = "block";
+            preview.style.left = `${event.clientX + 12}px`;
+            preview.style.top = `${event.clientY + 12}px`;
+        });
 
-        const grid = this.gridsByKey.get(key);
-        if (grid && !grid.canPlace) {
-            this.updateStatus("Building cannot be placed on this grid");
-            return;
-        }
-        if (grid?.hasBuilding) {
-            this.updateStatus("Grid already contains a building");
-            return;
-        }
-        if (!this.buildingCatalog[this.selectedTool]) {
-            this.updateStatus(`Unknown building: ${this.selectedTool}`);
-            return;
-        }
-
-        this.placeBuilding(this.selectedTool, x, y);
-    }
-
-    createBuildingId(buildingType) {
-        const random = crypto.randomUUID
-            ? crypto.randomUUID()
-            : Math.random().toString(36).slice(2);
-        return `${buildingType}_${random}`;
-    }
-
-    async placeBuilding(buildingType, x, y) {
-        if (this.isBusy) {
-            return;
-        }
-        this.isBusy = true;
-        this.updateStatus(`Placing ${buildingType}...`);
-
-        try {
-            const data = await this.fetchWithServer("place_building", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    user_cookie: this.userCookie,
-                    building_type: buildingType,
-                    building_id: this.createBuildingId(buildingType),
-                    x,
-                    y
-                })
-            });
-
-            if (!data?.success) {
-                this.updateStatus(`Could not place building: ${data?.error ?? "server unavailable"}`);
-                return;
-            }
-
-            this.setGameState(data.game_state);
-            this.scheduleDraw();
-            this.refreshCityUi();
-            this.updateStatus(`Placed ${this.buildingCatalog[buildingType]?.name ?? buildingType} at X:${x} Y:${y}`);
-        }
-        finally {
-            this.isBusy = false;
-        }
-    }
-
-    async removeBuilding(buildingId) {
-        if (this.isBusy) {
-            return;
-        }
-        this.isBusy = true;
-        this.updateStatus("Removing building...");
-
-        try {
-            const data = await this.fetchWithServer("remove_building", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    user_cookie: this.userCookie,
-                    building_id: buildingId
-                })
-            });
-
-            if (!data?.success) {
-                this.updateStatus(`Could not remove building: ${data?.error ?? "server unavailable"}`);
-                return;
-            }
-
-            this.setGameState(data.game_state);
-            this.scheduleDraw();
-            this.refreshCityUi();
-            this.updateStatus("Building removed");
-        }
-        finally {
-            this.isBusy = false;
-        }
-    }
-
-    refreshCityUi() {
-        if (window.city?.updateFromGameState) {
-            window.city.updateFromGameState(this.gameState);
-            return;
-        }
-        window.city?.updateAll?.().catch(() => {});
-    }
-
-    scheduleDraw() {
-        if (this.drawPending) {
-            return;
-        }
-        this.drawPending = true;
-        requestAnimationFrame(() => {
-            this.drawPending = false;
-            this.draw();
+        mapArea.addEventListener("mouseleave", () => {
+            preview.style.display = "none";
         });
     }
 
-    draw() {
-        if (!this.context || !this.canvas || this.gridCanvas.width === 0) {
+    setupGlobalInfoBoxClose() {
+        document.addEventListener("click", (event) => {
+            const activeBtn = BuildingButton.activeInfoBoxButton;
+            if (activeBtn && activeBtn.infoBoxElement) {
+                if (!activeBtn.infoBoxElement.contains(event.target) && event.target !== activeBtn.html_element) {
+                    activeBtn.removeInfoBox();
+                }
+            }
+
+            const activeGrid = Grid.activeInfoBoxGrid;
+            if (activeGrid && activeGrid.infoBoxElement) {
+                if (!activeGrid.infoBoxElement.contains(event.target) && event.target !== activeGrid.html_element) {
+                    activeGrid.removeInfoBox();
+                }
+            }
+        });
+    }
+
+    createBuildingCategory(tools_panel, building_category) {
+        const building_category_div = document.createElement('div');
+        const building_category_heading = document.createElement('h3');
+
+        building_category_div.id = `bld-category-${building_category}`;
+        building_category_heading.className = 'building-category';
+        building_category_heading.textContent = building_category.trim();
+
+        building_category_div.appendChild(building_category_heading);
+        tools_panel.appendChild(building_category_div);
+    }
+
+    async registerNewBuilding(grid, selected_building) {
+        const building_id = `${selected_building.type}_${Date.now()}`;
+        const new_building = new Building(
+            building_id,
+            selected_building.type,
+            selected_building.category,
+            selected_building.name,
+            selected_building.description,
+            selected_building.icon,
+            selected_building.config,
+            grid.x_coordinate,
+            grid.y_coordinate
+        );
+
+        await this.updateSaveFile(grid.html_element.id, new_building);
+
+        grid.addBuilding(new_building);
+        grid.html_element.dataset.canPlace = "false";
+        grid.html_element.dataset.hasBuilding = "true";
+        grid.html_element.dataset.buildingId = new_building.building_id;
+        grid.html_element.dataset.buildingType = new_building.type;
+        // void: building icon is shown on grid here
+        this.renderBuildingIcon(grid.html_element, new_building.icon);
+    }
+
+    async deleteBuilding(grid) {
+        if (!grid.hasBuilding || !grid.building) {
             return;
         }
 
-        const ctx = this.context;
-        ctx.drawImage(this.gridCanvas, 0, 0);
+        const user_cookie = this.getServerUserId();
+        await this.fetchWithServer('remove_building', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                user_cookie: user_cookie,
+                building_id: grid.building.building_id,
+                x: grid.x_coordinate,
+                y: grid.y_coordinate
+            })
+        });
 
-        for (const building of this.buildings) {
-            this.drawBuilding(ctx, building);
-        }
+        grid.removeBuilding();
     }
 
-    drawBuilding(ctx, building) {
-        const px = this.gridOrigin.x + building.x * this.cellSize;
-        const py = this.gridOrigin.y + building.y * this.cellSize;
-        const image = this.buildingImages[building.type];
-
-        if (image?.complete && image.naturalWidth > 0) {
-            ctx.drawImage(image, px + 4, py + 4, this.cellSize - 8, this.cellSize - 8);
-            return;
-        }
-
-        ctx.fillStyle = "#607d8b";
-        ctx.fillRect(px + 4, py + 4, this.cellSize - 8, this.cellSize - 8);
-        ctx.strokeStyle = "rgba(0, 0, 0, 0.55)";
-        ctx.lineWidth = 2;
-        ctx.strokeRect(px + 4, py + 4, this.cellSize - 8, this.cellSize - 8);
-
-        ctx.font = this.buildingFont;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillStyle = "#ffffff";
-        ctx.fillText(building.icon ?? this.buildingCatalog[building.type]?.icon ?? "?", px + this.cellSize / 2, py + this.cellSize / 2);
+    async createSaveFile(user_cookie = this.getServerUserId()) {
+        return await this.fetchWithServer('create_save_file', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                user_cookie: user_cookie
+            })
+        });
     }
 
-    updateStatus(message) {
-        if (this.statusElement) {
-            this.statusElement.textContent = message;
+    async updateSaveFile(gridID, building) {
+        const user_cookie = this.getServerUserId();
+        return await this.fetchWithServer('update_save_file', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                user_cookie: user_cookie,
+                gridID: gridID,
+                building: {
+                    building_id: building.building_id,
+                    type: building.type,
+                    category: building.category,
+                    name: building.name,
+                    description: building.description,
+                    icon: building.icon,
+                    config: building.config,
+                    x_pos: building.x_pos,
+                    y_pos: building.y_pos
+                }
+            })
+        });
+    }
+
+    setCookie(cookieName, value, days = 36500) {
+        const maxAge = days * 24 * 60 * 60;
+        const secureFlag = window.location.protocol === "https:" ? "; Secure" : "";
+        document.cookie = `${cookieName}=${encodeURIComponent(value)}; max-age=${maxAge}; path=/; SameSite=Lax${secureFlag}`;
+    }
+
+    getCookieValue(cookieName) {
+        const prefix = `${cookieName}=`;
+        for (const part of document.cookie.split("; ")) {
+            if (part.startsWith(prefix)) {
+                return decodeURIComponent(part.slice(prefix.length));
+            }
         }
+        return null;
+    }
+
+    generateShortId(length = GameManager.SHORT_ID_LENGTH) {
+        const alphabet = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+        const randomBytes = new Uint8Array(length);
+        crypto.getRandomValues(randomBytes);
+
+        let result = "";
+        for (let i = 0; i < length; i++) {
+            result += alphabet[randomBytes[i] % alphabet.length];
+        }
+        return result;
+    }
+
+    isValidUserId(id) {
+        return Boolean(
+            id &&
+            GameManager.SHORT_ID_REGEX.test(id) &&
+            !GameManager.BLOCKED_USER_IDS.has(id)
+        );
+    }
+
+    getOrCreateUserIdCookie(cookieName = GameManager.COOKIE_NAME, days = 36500) {
+        const existingValue = this.getCookieValue(cookieName);
+        if (this.isValidUserId(existingValue)) {
+            return existingValue;
+        }
+
+        const newId = this.generateShortId(GameManager.SHORT_ID_LENGTH);
+        this.setCookie(cookieName, newId, days);
+        return newId;
+    }
+
+    getServerUserId() {
+        const requested = new URLSearchParams(window.location.search).get("user_cookie");
+        if (this.isValidUserId(requested)) {
+            this.setCookie(GameManager.COOKIE_NAME, requested);
+            return requested;
+        }
+
+        return this.getOrCreateUserIdCookie();
     }
 }
 
-const gameManager = new GameManager();
-window.gameManager = gameManager;
-
-gameManager.createGameWorld().catch((error) => {
-    console.error("Could not start game:", error);
-    gameManager.updateStatus(`Could not start game: ${error.message}`);
-});
+const game_manager = new GameManager();
+if (document.readyState === "loading") {
+    window.addEventListener("DOMContentLoaded", () => {
+        game_manager.initGame().then();
+    });
+} else {
+    game_manager.initGame().then();
+}

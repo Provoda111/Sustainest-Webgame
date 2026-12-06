@@ -2,7 +2,8 @@
   "water_plant": {
     "name": "Water production plant",
     "description": "Produces water for the city.",
-    "icon": "💧",
+    "category": "water",
+    "icon": "assets/images/coal-power.png",
     "config": {
       "size": { "width": 1, "height": 1 },
       "cost": 120,
@@ -17,6 +18,7 @@
   "power_plant": {
     "name": "Power plant",
     "description": "Produces electricity for the city.",
+    "category": "electricity",
     "icon": "⚡",
     "config": {
       "size": { "width": 1, "height": 1 },
@@ -31,6 +33,7 @@
   "house": {
     "name": "House",
     "description": "Adds citizens and increases city consumption.",
+    "category": "living",
     "icon": "🏠",
     "config": {
       "size": { "width": 1, "height": 1 },
@@ -47,6 +50,7 @@
   "shop": {
     "name": "Shop",
     "description": "Creates income and uses city resources.",
+    "category": "commercial",
     "icon": "🛒",
     "config": {
       "size": { "width": 1, "height": 1 },
@@ -62,6 +66,7 @@
   "park": {
     "name": "Park",
     "description": "Reduces carbon emission and improves the city.",
+    "category": "fun",
     "icon": "🌳",
     "config": {
       "size": { "width": 1, "height": 1 },
@@ -76,6 +81,7 @@
   "factory": {
     "name": "Factory",
     "description": "Creates income but increases pollution.",
+    "category": "production",
     "icon": "🏭",
     "config": {
       "size": { "width": 1, "height": 1 },
@@ -91,6 +97,7 @@
   "road": {
     "name": "Road",
     "description": "Connects city areas.",
+    "category": "utility",
     "icon": "🛣️",
     "config": {
       "size": { "width": 1, "height": 1 },
@@ -101,6 +108,7 @@
   "windmill": {
     "name": "Windmill",
     "description": "Produces clean electricity.",
+    "category": "electricity",
     "icon": "🌬️",
     "config": {
       "size": { "width": 1, "height": 1 },
@@ -115,6 +123,7 @@
   "coal_plant": {
     "name": "Coal plant",
     "description": "Produces a lot of electricity but pollutes heavily.",
+    "category": "electricity",
     "icon": "⚫",
     "config": {
       "size": { "width": 1, "height": 1 },
@@ -129,6 +138,7 @@
   "solar_panel": {
     "name": "Solar panel",
     "description": "Produces clean electricity.",
+    "category": "electricity",
     "icon": "☀️",
     "config": {
       "size": { "width": 1, "height": 1 },
@@ -140,24 +150,10 @@
       }
     }
   },
-  "water_tower": {
-    "name": "Water tower",
-    "description": "Stores and supplies water.",
-    "icon": "🗼",
-    "config": {
-      "size": { "width": 1, "height": 1 },
-      "cost": 90,
-      "effects": {
-        "water_production": 20,
-        "electricity_consumption": 2,
-        "carbon_emission": 0,
-        "money_outcome": 8
-      }
-    }
-  },
   "water_pump": {
     "name": "Water pump",
     "description": "Pumps water for the city.",
+    "category": "water",
     "icon": "🚰",
     "config": {
       "size": { "width": 1, "height": 1 },
@@ -170,24 +166,10 @@
       }
     }
   },
-  "water_treatment": {
-    "name": "Water treatment plant",
-    "description": "Improves the city water supply.",
-    "icon": "🧪",
-    "config": {
-      "size": { "width": 1, "height": 1 },
-      "cost": 160,
-      "effects": {
-        "water_production": 15,
-        "electricity_consumption": 12,
-        "carbon_emission": 1,
-        "money_outcome": 12
-      }
-    }
-  },
   "detached_house": {
     "name": "Detached house",
     "description": "A small home for citizens.",
+    "category": "living",
     "icon": "🏠",
     "image": "assets/images/detached_house.png",
     "config": {
@@ -205,6 +187,7 @@
   "row_house": {
     "name": "Row house",
     "description": "Housing for several families.",
+    "category": "living",
     "icon": "🏘️",
     "image": "assets/images/row_house.png",
     "config": {
@@ -222,6 +205,7 @@
   "apartment_building": {
     "name": "Apartment building",
     "description": "Large housing for many citizens.",
+    "category": "living",
     "icon": "🏢",
     "image": "assets/images/apartment_building.png",
     "config": {

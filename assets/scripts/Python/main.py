@@ -32,6 +32,7 @@ def createjsonfile(user_cookie):
         with open(target, "w", encoding="utf-8") as f:
             json.dump({"registeredUserCookies": list(registeredIDs)}, f)
 
+
 @app.route('/readjsonfile')
 def readjsonfile():
     args = request.args
@@ -41,18 +42,107 @@ def readjsonfile():
     target = os.path.join(os.path.abspath(path), f"{user_cookie}-savegame.json")
     return "a"
 
+
 @app.route("/get_game_area")
 def get_game_area():
     global game_width, game_height
     return jsonify({
-        "success": True,
         "game_width": game_width,
         "game_height": game_height,
     })
 
+
 @app.errorhandler(404)
 def page_not_found(error):
     return jsonify({"success": False, "error": error}), 404
+
+
+@app.route("/create_save_file", methods=["POST"])
+def create_save_file():
+    payload = request.get_json(silent=True) or {}
+    user_cookie = get_request_user_cookie(payload)
+    if not is_valid_save_cookie(user_cookie):
+        return json_error("Invalid user_cookie", 400)
+    try:
+        state = read_game_state(user_cookie)
+        return jsonify({"success": True, "game_state": state})
+    except Exception as error:
+        return json_error(str(error), 500)
+
+
+@app.route("/get_grid_info", methods=["GET"])
+def get_grid_info():
+    user_cookie = get_request_user_cookie()
+    grid_id = request.args.get("gridID", "")
+    if not is_valid_save_cookie(user_cookie):
+        return json_error("Invalid user_cookie", 400)
+    if not grid_id:
+        return json_error("Missing gridID", 400)
+    try:
+        state = read_game_state(user_cookie)
+        for grid in state.get("grids", []):
+            if grid.get("gridID") == grid_id:
+                return jsonify(grid)
+        return json_error("Grid not found", 404)
+    except Exception as error:
+        return json_error(str(error), 500)
+
+
+@app.route("/update_save_file", methods=["POST"])
+def update_save_file():
+    payload = request.get_json(silent=True) or {}
+    user_cookie = get_request_user_cookie(payload)
+    grid_id = payload.get("gridID", "")
+    building = payload.get("building") or {}
+
+    if not is_valid_save_cookie(user_cookie):
+        return json_error("Invalid user_cookie", 400)
+    if not grid_id or not building:
+        return json_error("Missing gridID or building", 400)
+
+    try:
+        state = read_game_state(user_cookie)
+
+        target_grid = None
+        for grid in state.get("grids", []):
+            if grid.get("gridID") == grid_id:
+                target_grid = grid
+                break
+
+        if target_grid is None:
+            return json_error("Grid not found", 404)
+
+        if not target_grid.get("canPlace") or target_grid.get("hasBuilding"):
+            return json_error("Grid is not free", 409)
+
+        target_grid["canPlace"] = False
+        target_grid["hasBuilding"] = True
+        target_grid["building_id"] = building.get("building_id")
+
+        save_building = {
+            "building_id": building.get("building_id"),
+            "type": building.get("type"),
+            "name": building.get("name"),
+            "description": building.get("description"),
+            "icon": building.get("icon"),
+            "x": building.get("x_pos", target_grid["x"]),
+            "y": building.get("y_pos", target_grid["y"]),
+            "config": building.get("config") or {}
+        }
+        state["buildings"].append(save_building)
+
+        config = save_building.get("config") or {}
+        effects = config.get("effects") or {}
+        city_parameters = state.get("city_parameters", {})
+
+        for key, value in effects.items():
+            if key in city_parameters and isinstance(value, (int, float)):
+                city_parameters[key] += value
+
+        write_game_state(user_cookie, state)
+        return jsonify({"success": True, "game_state": state})
+    except Exception as error:
+        return json_error(str(error), 500)
 
 
 def get_save_directory():
@@ -62,17 +152,12 @@ def get_save_directory():
 def is_valid_save_cookie(user_cookie):
     return isinstance(user_cookie, str) and re.fullmatch(r"[0-9A-Za-z]{12}", user_cookie) is not None
 
+
+@app.route('/get_building_catalog')
 def get_building_catalog():
-    global _building_catalog_cache, _building_catalog_mtime
-    try:
-        mtime = os.path.getmtime(building_catalog_path)
-    except OSError:
-        return {}
-    if _building_catalog_cache is None or mtime != _building_catalog_mtime:
-        with open(building_catalog_path, "r", encoding="utf-8") as file:
-            _building_catalog_cache = json.load(file)
-        _building_catalog_mtime = mtime
-    return _building_catalog_cache
+    with open(building_catalog_path, "r", encoding="utf-8") as f:
+        catalog = json.load(f)
+        return catalog
 
 
 def get_default_city_parameters():
@@ -111,10 +196,10 @@ def recalculate_city_parameters(buildings):
             elif key in parameters:
                 parameters[key] += value
     carbon_emission_index = (
-        parameters["electricity_production"] / 100 +
-        parameters["electricity_consumption"] / 100 +
-        parameters["water_production"] / 100 +
-        parameters["water_consumption"] / 100
+            parameters["electricity_production"] / 100 +
+            parameters["electricity_consumption"] / 100 +
+            parameters["water_production"] / 100 +
+            parameters["water_consumption"] / 100
     )
     parameters["carbon_emission_base"] = carbon_emission_base
     parameters["carbon_emission_index"] = round(carbon_emission_index, 2)
@@ -393,6 +478,7 @@ def remove_building():
         state["buildings"] = [building for building in state["buildings"] if building["building_id"] != target["building_id"]]
         for grid in state["grids"]:
             if grid.get("building_id") == target["building_id"]:
+                grid["canPlace"] = True
                 grid["hasBuilding"] = False
                 grid["building_id"] = None
         state["city_parameters"] = recalculate_city_parameters(state["buildings"])
