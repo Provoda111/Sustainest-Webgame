@@ -52,11 +52,11 @@
     <!-- ALAPALKKI: Kaikki mittarit ja tilaviestit -->
     <footer class="bottom-bar">
         <div class="stats-panel">
-            <div class="stat-item">Raha: <span id="stat-money">1000</span> €</div>
-            <div class="stat-item">Väkiluku: <span id="stat-pop">0</span></div>
-            <div class="stat-item">Sähkö: <span id="stat-power">0</span> MW</div>
-            <div class="stat-item">Vesi: <span id="stat-water">0</span> m³</div>
-            <div class="stat-item">CO₂: <span id="stat-co2">0</span> t</div>
+            <div class="stat-item" id="stat-money-box">Raha: <span id="stat-money">1000</span> €</div>
+            <div class="stat-item" id="stat-population-box">Väkiluku: <span id="stat-population">0</span></div>
+            <div class="stat-item" id="stat-electricity-box">Sähkö: <span id="stat-electricity">0</span> MW</div>
+            <div class="stat-item" id="stat-water-box">Vesi: <span id="stat-water">0</span> m³</div>
+            <div class="stat-item" id="stat-co2-box">CO₂: <span id="stat-co2">0</span> t</div>
         </div>
 
         <div class="status-box">
@@ -66,8 +66,7 @@
 
 </div>
 
-<!-- JavaScript-luokat -->
-<script src="UI.js"></script>
-<script src="GameCanvas.js"></script>
+<script type="module" src="assets/scripts/JavaScript/City.js"></script>
+<script type="module" src="assets/scripts/JavaScript/GameManager.js"></script>
 </body>
 </html>
