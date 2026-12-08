@@ -1,6 +1,7 @@
 import Grid from "./Grid.js";
 import BuildingButton from "./BuildingButton.js";
 import Building from "./Building.js";
+import Time from "./Time.js";
 
 class GameManager {
     static COOKIE_NAME = "user_cookie";
@@ -23,10 +24,8 @@ class GameManager {
         const user_cookie = this.getServerUserId();
         const response = await this.fetchWithServer(`get_game_state?user_cookie=${encodeURIComponent(user_cookie)}`);
         const game_state = response.game_state;
-        const catalog = response.building_catalog;
 
-        this.buildingCatalog = catalog;
-        this.createBuildingCatalog(catalog);
+        this.getBuildingCatalog().then();
         this.createGridCells(game_state.game_area.width, game_state.game_area.height);
         this.loadSaveGame(game_state);
     }
@@ -446,13 +445,34 @@ class GameManager {
 
         return this.getOrCreateUserIdCookie();
     }
+
+    async getCityParameters() {
+        const data = this.fetchWithServer('get_city_parameter');
+        console.log(data);
+    }
 }
 
+
+const time = new Time();
 const game_manager = new GameManager();
 if (document.readyState === "loading") {
     window.addEventListener("DOMContentLoaded", () => {
         game_manager.initGame().then();
+
     });
 } else {
     game_manager.initGame().then();
 }
+
+
+time.gameOn = true;
+
+time.Play().then();
+
+
+/**
+ * async function updateCityParameters() {
+ *     const response = this.game_manager.fetchWithServer("get_city_parameters");
+ *     const data = await response.json()
+ * }
+ */

@@ -19,7 +19,7 @@
     "name": "Power plant",
     "description": "Produces electricity for the city.",
     "category": "electricity",
-    "icon": "⚡",
+    "icon": "assets/images/detached_house.png",
     "config": {
       "size": { "width": 1, "height": 1 },
       "cost": 180,

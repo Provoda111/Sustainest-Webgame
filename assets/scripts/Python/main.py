@@ -52,8 +52,11 @@ def get_game_area():
     })
 
 
+
+
 @app.errorhandler(404)
 def page_not_found(error):
+
     return jsonify({"success": False, "error": error}), 404
 
 
@@ -359,8 +362,7 @@ def get_game_state():
         state = read_game_state(user_cookie)
         return jsonify({
             "success": True,
-            "game_state": state,
-            "building_catalog": get_building_catalog()
+            "game_state": state
         })
     except Exception as error:
         return json_error(str(error), 500)
