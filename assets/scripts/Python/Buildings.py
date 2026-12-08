@@ -4,14 +4,14 @@ BUILDING_CONFIGS = {
     "house": {
         "name": "House",
         "cost": 100,
-        "produces": {"money_outcome": 15, "people": 5},
-        "consumes": {"electricity_production": 2, "water_consumption": 2}
+        "produces": {"money_income": 15, "people_population": 5},
+        "consumes": {"electricity_consumption": 2, "water_consumption": 2}
     },
     "factory": {
         "name": "Factory",
         "cost": 300,
-        "produces": {"money_outcome": 80},
-        "consumes": {"electricity_production": 10, "water_consumption": 5, "people": 10}
+        "produces": {"money_income": 80},
+        "consumes": {"electricity_consumption": 10, "water_consumption": 5, "people_population": 10}
     },
     "power_plant": {
         "name": "Power plant",
@@ -27,8 +27,8 @@ BUILDING_CONFIGS = {
     "water_tower": {
         "name": "Water tower",
         "cost": 150,
-        "produces": {"water_consumption": 25},
-        "consumes": {"money_outcome": 10, "electricity_production": 3}
+        "produces": {"water_production": 25},
+        "consumes": {"money_outcome": 10, "electricity_consumption": 3}
     }
 }
 
@@ -55,7 +55,7 @@ class Building:
                 return city_resources
 
         # 2. If everything adds up—the building is up and running!:
-        
+
         self.is_active = True
         for resource, amount_needed in self.consumes.items():
             city_resources[resource] -= amount_needed
