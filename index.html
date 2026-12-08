@@ -1,46 +1,52 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fi">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>My Website</title>
-    <link rel="stylesheet" href="./style.css">
-    <!--link rel="icon" href="./favicon.ico" type="image/x-icon"-->
-    <script type="module" src="assets/scripts/JavaScript/GameManager.js"></script>
+    <title>90s City Builder</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main>
-    <div id="grids"></div>
-    <h1>Welcome to My Website</h1>
-    <h2 id="user_electricity_use"></h2>
-    <h2 id="user_electricity_toadd"></h2>
 
-    <button id="menu-btn">Menu</button>
+<div class="game-wrapper">
 
-<div id="menu">
-    <h1>Sustainest</h1>
+    <!-- YLÄOSA: Vasen työkaluvalikko + Pelikenttä -->
+    <div class="top-section">
 
-    <button id="menu-btn">Menu</button>
+        <!-- VASEN SIVUPANEELI: Rakennusnapit kategorioittain -->
+        <aside class="sidebar">
+            <h2>Rakennukset</h2>
 
-<div id="menu">
-    <h1>Sustainest</h1>
+            <div class="tools-panel" id="tools-panel">
 
-    <div id="main-buttons">
-        <button id="new-btn">Start a New Game</button>
-        <button id="load-btn">Load Game</button>
-        <button id="settings-btn">Settings</button>
+            </div>
+        </aside>
+
+        <!-- OIKEA ALUE: Pelikenttä -->
+        <main class="map-area">
+            <div id="game-canvas"></div>
+        </main>
+
     </div>
 
-    <div id="settings-panel">
-        <label>Sound <input type="range" id="volume" value="50"></label>
-        <label>Brightness <input type="range" id="brightness" value="50"></label>
-        <button id="save-btn">Save</button>
-        <button id="back-btn">Back</button>
-    </div>
+    <!-- ALAPALKKI: Kaikki mittarit ja tilaviestit -->
+    <footer class="bottom-bar">
+        <div class="stats-panel">
+            <div class="stat-item" id="stat-money-box">Raha: <span id="stat-money">0</span> €</div>
+            <div class="stat-item" id="stat-population-box">Väkiluku: <span id="stat-population">0</span></div>
+            <div class="stat-item" id="stat-electricity-box">Sähkö: <span id="stat-electricity">0</span> MW</div>
+            <div class="stat-item" id="stat-water-box">Vesi: <span id="stat-water">0</span> m³</div>
+            <div class="stat-item" id="stat-co2-box">CO2: <span id="stat-co2">0</span> t</div>
+        </div>
+        <div class="status-box">
+            <p id="status-message">Valitse työkalu vasemmalta ja klikkaa karttaa.</p>
+        </div>
+    </footer>
+
 </div>
-</div>
-</main>
-<script src="assets/scripts/JavaScript/Settings.js"></script>
+
+<script type="module" src="assets/scripts/JavaScript/City.js"></script>
+<script type="module" src="assets/scripts/JavaScript/GameManager.js"></script>
+<script type="module" src="assets/scripts/JavaScript/BuildingButton.js"></script>
+<script type="module" src="assets/scripts/JavaScript/Building.js"></script>
 </body>
 </html>

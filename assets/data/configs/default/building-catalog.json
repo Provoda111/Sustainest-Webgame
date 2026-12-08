@@ -1,0 +1,223 @@
+{
+  "water_plant": {
+    "name": "Water production plant",
+    "description": "Produces water for the city.",
+    "category": "water",
+    "icon": "assets/images/coal-power.png",
+    "config": {
+      "size": { "width": 1, "height": 1 },
+      "cost": 120,
+      "effects": {
+        "water_production": 30,
+        "electricity_consumption": 6,
+        "carbon_emission": 2,
+        "money_outcome": 12
+      }
+    }
+  },
+  "power_plant": {
+    "name": "Power plant",
+    "description": "Produces electricity for the city.",
+    "category": "electricity",
+    "icon": "⚡",
+    "config": {
+      "size": { "width": 1, "height": 1 },
+      "cost": 180,
+      "effects": {
+        "electricity_production": 50,
+        "carbon_emission": 20,
+        "money_outcome": 15
+      }
+    }
+  },
+  "house": {
+    "name": "House",
+    "description": "Adds citizens and increases city consumption.",
+    "category": "living",
+    "icon": "🏠",
+    "config": {
+      "size": { "width": 1, "height": 1 },
+      "cost": 80,
+      "effects": {
+        "city_population": 10,
+        "water_consumption": 5,
+        "electricity_consumption": 8,
+        "carbon_emission": 1,
+        "money_income": 20
+      }
+    }
+  },
+  "shop": {
+    "name": "Shop",
+    "description": "Creates income and uses city resources.",
+    "category": "commercial",
+    "icon": "🛒",
+    "config": {
+      "size": { "width": 1, "height": 1 },
+      "cost": 100,
+      "effects": {
+        "money_income": 25,
+        "electricity_consumption": 10,
+        "water_consumption": 4,
+        "carbon_emission": 3
+      }
+    }
+  },
+  "park": {
+    "name": "Park",
+    "description": "Reduces carbon emission and improves the city.",
+    "category": "fun",
+    "icon": "🌳",
+    "config": {
+      "size": { "width": 1, "height": 1 },
+      "cost": 60,
+      "effects": {
+        "carbon_emission": -5,
+        "water_consumption": 2,
+        "money_outcome": 4
+      }
+    }
+  },
+  "factory": {
+    "name": "Factory",
+    "description": "Creates income but increases pollution.",
+    "category": "production",
+    "icon": "🏭",
+    "config": {
+      "size": { "width": 1, "height": 1 },
+      "cost": 200,
+      "effects": {
+        "money_income": 40,
+        "electricity_consumption": 18,
+        "water_consumption": 10,
+        "carbon_emission": 25
+      }
+    }
+  },
+  "road": {
+    "name": "Road",
+    "description": "Connects city areas.",
+    "category": "utility",
+    "icon": "🛣️",
+    "config": {
+      "size": { "width": 1, "height": 1 },
+      "cost": 10,
+      "effects": {}
+    }
+  },
+  "windmill": {
+    "name": "Windmill",
+    "description": "Produces clean electricity.",
+    "category": "electricity",
+    "icon": "🌬️",
+    "config": {
+      "size": { "width": 1, "height": 1 },
+      "cost": 150,
+      "effects": {
+        "electricity_production": 30,
+        "carbon_emission": 0,
+        "money_outcome": 8
+      }
+    }
+  },
+  "coal_plant": {
+    "name": "Coal plant",
+    "description": "Produces a lot of electricity but pollutes heavily.",
+    "category": "electricity",
+    "icon": "⚫",
+    "config": {
+      "size": { "width": 1, "height": 1 },
+      "cost": 220,
+      "effects": {
+        "electricity_production": 80,
+        "carbon_emission": 45,
+        "money_outcome": 20
+      }
+    }
+  },
+  "solar_panel": {
+    "name": "Solar panel",
+    "description": "Produces clean electricity.",
+    "category": "electricity",
+    "icon": "☀️",
+    "config": {
+      "size": { "width": 1, "height": 1 },
+      "cost": 140,
+      "effects": {
+        "electricity_production": 20,
+        "carbon_emission": 0,
+        "money_outcome": 5
+      }
+    }
+  },
+  "water_pump": {
+    "name": "Water pump",
+    "description": "Pumps water for the city.",
+    "category": "water",
+    "icon": "🚰",
+    "config": {
+      "size": { "width": 1, "height": 1 },
+      "cost": 110,
+      "effects": {
+        "water_production": 35,
+        "electricity_consumption": 10,
+        "carbon_emission": 3,
+        "money_outcome": 10
+      }
+    }
+  },
+  "detached_house": {
+    "name": "Detached house",
+    "description": "A small home for citizens.",
+    "category": "living",
+    "icon": "🏠",
+    "image": "assets/images/detached_house.png",
+    "config": {
+      "size": { "width": 1, "height": 1 },
+      "cost": 70,
+      "effects": {
+        "city_population": 5,
+        "water_consumption": 3,
+        "electricity_consumption": 5,
+        "carbon_emission": 1,
+        "money_income": 10
+      }
+    }
+  },
+  "row_house": {
+    "name": "Row house",
+    "description": "Housing for several families.",
+    "category": "living",
+    "icon": "🏘️",
+    "image": "assets/images/row_house.png",
+    "config": {
+      "size": { "width": 1, "height": 1 },
+      "cost": 140,
+      "effects": {
+        "city_population": 12,
+        "water_consumption": 8,
+        "electricity_consumption": 12,
+        "carbon_emission": 2,
+        "money_income": 25
+      }
+    }
+  },
+  "apartment_building": {
+    "name": "Apartment building",
+    "description": "Large housing for many citizens.",
+    "category": "living",
+    "icon": "🏢",
+    "image": "assets/images/apartment_building.png",
+    "config": {
+      "size": { "width": 1, "height": 1 },
+      "cost": 260,
+      "effects": {
+        "city_population": 30,
+        "water_consumption": 18,
+        "electricity_consumption": 30,
+        "carbon_emission": 5,
+        "money_income": 60
+      }
+    }
+  }
+}

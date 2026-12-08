@@ -1,0 +1,24 @@
+{
+  "save_version": null,
+  "user_cookie": null,
+  "created_at": null,
+  "updated_at": null,
+  "game_area": {
+    "width": 10,
+    "height": 10
+  },
+  "city_parameters": {
+    "city_population": null,
+    "water_production": null,
+    "water_consumption": null,
+    "electricity_production": null,
+    "electricity_consumption": null,
+    "carbon_emission": null,
+    "carbon_emission_base": null,
+    "carbon_emission_index": null,
+    "money_income": null,
+    "money_outcome": null
+  },
+  "buildings": [],
+  "grids": []
+}

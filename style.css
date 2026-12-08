@@ -1,88 +1,318 @@
-body {
-    background-color: #f0f0f0;
-    display: flex;
-    justify-content: center;
-    padding-top: 50px;
+/* Tässä tiedostossa tulee olemaan kaikki logiikka tyyliin */ 
+
+* {
+    box-sizing: border-box;
+    font-family: 'Courier New', Courier, monospace;
 }
 
-#grids {
-    display: grid;
-    grid-template-columns: repeat(var(--game-width, 8), 50px);
-    grid-template-rows: repeat(var(--game-height, 8), 50px);
-    gap: 2px;
-    background-color: #333;
-    border: 2px solid #333;
+body {
+    margin: 0;
+    background-color: #2c3e50;
+    color: #000;
+}
+
+/* Koko ruudun pääkehys: yläosa ja alapalkki allekkain */
+.game-wrapper {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+}
+
+/* YLÄOSA: Sivupalkki ja kartta vierekkäin */
+.top-section {
+    display: flex;
+    flex: 1; /* Vie kaiken vapaan tilan alapalkin yläpuolelta */
+    overflow: hidden;
+}
+
+/* VASEN SIVUPANEELI */
+.sidebar {
+    width: 220px;
+    background-color: #c0c0c0;
+    border-right: 4px solid #808080;
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+}
+
+h2 {
+    margin: 0 0 12px 0;
+    font-size: 18px;
+    border-bottom: 2px solid #808080;
+    padding-bottom: 4px;
+}
+
+.tools-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.tool-btn {
+    padding: 12px 10px;
+    font-size: 14px;
+    font-weight: bold;
+    background-color: #d4d0c8;
+    border: 3px outset #fff;
+    cursor: pointer;
+    text-align: center;
+}
+
+.tool-btn.active {
+    background-color: #a0a0a0;
+    border: 3px inset #fff;
+}
+/* PELIKENTTÄ */
+.map-area {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+    overflow: hidden; /* Prevents scrollbars so the map stays locked in view */
+    container-type: size;
+}
+
+#game-canvas {
+    --gap-size: 2px;
+    /* Available width/height minus padding (32px), border (8px), and total gaps */
+    --cell-size: clamp(
+            10px,
+            min(
+                    calc((100cqw - 40px - (var(--game-width, 10) - 1) * var(--gap-size)) / var(--game-width, 10)),
+                    calc((100cqh - 40px - (var(--game-height, 10) - 1) * var(--gap-size)) / var(--game-height, 10))
+            ),
+            90px
+    );
+    background-color: #4caf50;
+    border: 4px solid #808080;
+    cursor: crosshair;
     width: fit-content;
+    height: fit-content;
+    gap: var(--gap-size);
+    display: grid;
+    grid-template-columns: repeat(var(--game-width, 10), var(--cell-size));
+    grid-template-rows: repeat(var(--game-height, 10), var(--cell-size));
 }
 
 .grid-cell {
-    background-color: white;
+    width: 100%;
+    height: 100%;
+    background-color: #208525;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
+    border: 1px solid #2e7d32;
+    font-size: calc(var(--cell-size) * 0.6);
+    user-select: none;
+}
+.grid-cell .building-icon-img,
+.cursor-building-preview .building-icon-img {
+    width: 80%;
+    height: 80%;
+    object-fit: contain;
+    pointer-events: none;
+    display: block;
 }
 
-.grid-cell:hover {
-    background-color: #e0e0e0;
+.cursor-building-preview .building-icon-img {
+    width: 32px;
+    height: 32px;
 }
 
-.grid-cell:active {
-    background-color: #b0b0b0;
-    transition: none;
-}
-
-#menu {
-    position: fixed;
-    inset: 0;
-    background-color: #f4f4f4;
+/* ALAPALKKI: Mittarit ja viestilaatikko */
+.bottom-bar {
+    height: 90px;
+    background-color: #c0c0c0;
+    border-top: 4px solid #fff;
+    padding: 10px 15px;
     display: flex;
-    flex-direction: column;
+    justify-content: space-between;
     align-items: center;
-    justify-content: center;
     gap: 15px;
-    z-index: 10;
 }
 
-#main-buttons, #settings-panel {
+/* Mittarit rinnakkain */
+.stats-panel {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    background-color: #e0e0e0;
+    border: 2px inset #fff;
+    padding: 10px 15px;
+    flex: 1;
+}
+
+.stat-item {
+    text-align: left;
+    font-weight: bolder;
+    font-size: 15px;
+    padding: 6px 8px;
+    background-color: #d4d0c8;
+    border: 1px solid #808080;
+}
+
+/* Retrovihreä viestilaatikko oikeassa alakulmassa */
+.status-box {
+    width: 320px;
+    height: 100%;
+    background-color: #000;
+    color: #00ff00;
+    padding: 8px 12px;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    border: 2px inset #808080;
+}
+
+.status-box p {
+    margin: 0;
+}
+
+/* Lisää nämä .sidebar- ja h3-tyyleiksi style.css-tiedostoon */
+.sidebar {
+    width: 240px;
+    background-color: #c0c0c0;
+    border-right: 4px solid #808080;
+    padding: 15px;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: 12px;
+    overflow-y: auto; /* Mahdollistaa sivupalkin rullaamisen, jos napit eivät mahdu kerralla */
 }
 
-#settings-panel {
-    display: none;
+h3 {
+    margin: 10px 0 4px 0;
+    font-size: 13px;
+    text-transform: uppercase;
+    color: #333;
+    border-bottom: 1px solid #808080;
+    font-weight: bold;
+}
+.building-category{
+    margin: 10px 0 4px 0;
+    font-size: 13px;
+    text-transform: uppercase;
+    color: #333;
+    border-bottom: 1px solid #808080;
+    font-weight: bold;
+}
+#building-category{
+    margin: 10px 0 4px 0;
+    font-size: 13px;
+    text-transform: uppercase;
+    color: #333;
+    border-bottom: 1px solid #808080;
+    font-weight: bold;
 }
 
-#menu-btn {
+.tools-panel > div {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+/* Darker gray active state for selected building button */
+.tool-btn.active {
+    background: #8e8e8e;
+    color: #ffffff;
+    border-top: 2px solid #404040;
+    border-left: 2px solid #404040;
+    border-right: 2px solid #ffffff;
+    border-bottom: 2px solid #ffffff;
+}
+
+/* Floating building icon following cursor inside .map-area */
+.cursor-building-preview {
     position: fixed;
-    top: 15px;
-    left: 15px;
+    z-index: 1200;
+    pointer-events: none;
+    font-size: 24px;
+    line-height: 1;
+    filter: drop-shadow(1px 2px 2px rgba(0, 0, 0, 0.6));
+    user-select: none;
 }
 
-#menu button, #menu-btn {
-    padding: 10px 24px;
-    font-size: 16px;
-    background-color: white;
-    border: 2px solid #333;
+/* Right-click building button info box */
+.building-info-box {
+    position: fixed;
+    z-index: 1100;
+    min-width: 210px;
+    max-width: 270px;
+    background: #c0c0c0;
+    color: #000000;
+    padding: 10px 12px;
+    font-size: 13px;
+    border-top: 2px solid #ffffff;
+    border-left: 2px solid #ffffff;
+    border-right: 2px solid #404040;
+    border-bottom: 2px solid #404040;
+    box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.45);
+}
+
+.building-info-box h4 {
+    margin: 0 20px 6px 0;
+    font-size: 15px;
+}
+
+.building-info-box p {
+    margin: 4px 0;
+}
+
+.building-info-section-title {
+    margin-top: 8px;
+    font-weight: bold;
+    border-top: 1px solid #808080;
+    padding-top: 4px;
+}
+
+.building-info-effects {
+    margin: 4px 0 0 16px;
+    padding: 0;
+}
+
+.building-info-effects li {
+    margin: 2px 0;
+}
+
+.grid-cell-info-box {
+    position: fixed;
+    z-index: 1100;
+    max-width: 270px;
+    background: #c0c0c0;
+    color: #000000;
+    padding: 10px 12px;
+    font-size: 13px;
+    border-top: 2px solid #ffffff;
+    border-left: 2px solid #ffffff;
+    border-right: 2px solid #404040;
+    border-bottom: 2px solid #404040;
+    box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.45);
+}
+
+.grid-cell-info-box p {
+    margin: 4px 0;
+}
+
+.grid-cell-info-box-closeButton {
+    float: right;
     cursor: pointer;
+    background: #c0c0c0;
+    border-top: 1px solid #ffffff;
+    border-left: 1px solid #ffffff;
+    border-right: 1px solid #404040;
+    border-bottom: 1px solid #404040;
+    padding: 0 5px;
+    font-weight: bold;
 }
 
-#menu button, #menu-btn {
-    padding: 10px 24px;
-    font-size: 16px;
-    background-color: white;
-    border: 2px solid #333;
+.grid-cell-info-box-removeButton {
+    margin-top: 8px;
+    width: 100%;
+    padding: 4px 6px;
     cursor: pointer;
-    transition: background-color 0.15s ease;
-}
-
-#menu button:hover, #menu-btn:hover {
-    background-color: #d0d0d0;
-}
-
-#menu button:active, #menu-btn:active {
-    background-color: #9e9e9e;
-    transition: none;
+    background: #c0c0c0;
+    border-top: 2px solid #ffffff;
+    border-left: 2px solid #ffffff;
+    border-right: 2px solid #404040;
+    border-bottom: 2px solid #404040;
 }
