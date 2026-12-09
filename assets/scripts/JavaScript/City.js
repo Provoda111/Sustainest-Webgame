@@ -21,6 +21,8 @@ export default class City {
 
         this.valueBoxes = [this.money_box, this.population_box, this.electricity_box, this.water_box,
         this.carbon_box];
+        this.valueInfoBox = null;
+        this.valueInfoBoxOwner = null;
         //endregion
 
         //region City parameter's value
@@ -49,35 +51,74 @@ export default class City {
                 this.deleteValueInfoBox(box);
             });
         }
-
     }
+
     showValueInfoBox(value_box) {
+        this.deleteValueInfoBox();
+
         const value_info_box_element = document.createElement('div');
-        value_info_box_element.id = "value_box";
-        value_box.appendChild(value_info_box_element);
-        const value_info_box_title = document.createElement("h3");
+        value_info_box_element.className = 'grid-cell-info-box value-info-box';
+        value_info_box_element.style.minWidth = '200px';
+
+        const value_info_box_title = document.createElement('h4');
+        value_info_box_title.textContent = value_box.dataset.title || '';
         value_info_box_element.appendChild(value_info_box_title);
-        value_info_box_title.textContent = value_box.dataset.title;
-        if (value_box.dataset.var1) {
-            const var1title = document.createElement("h4")
-            var1title.textContent = `${value_box.dataset.var1title}: ${value_box.dataset.var1}`;
-            value_info_box_element.appendChild(var1title);
-        }
-        if (value_box.dataset.var2) {
-            const var2title = document.createElement("h4")
-            var2title.textContent = `${value_box.dataset.var2title}: ${value_box.dataset.var2}`;
-            value_info_box_element.appendChild(var2title);
-        }
-        if (value_box.dataset.var3) {
-            const var3title = document.createElement("h4")
-            var3title.textContent = `${value_box.dataset.var3title}: ${value_box.dataset.var3}`;
-            value_info_box_element.appendChild(var3title);
+
+        const rows = [
+            [value_box.dataset.var1title, value_box.dataset.var1],
+            [value_box.dataset.var2title, value_box.dataset.var2],
+            [value_box.dataset.var3title, value_box.dataset.var3]
+        ];
+
+        for (const [title, value] of rows) {
+            if (!title || value === undefined || value === null || value === '') {
+                continue;
+            }
+
+            const row = document.createElement('p');
+            row.textContent = `${title}: ${value}`;
+            value_info_box_element.appendChild(row);
         }
 
+        // Position from the stat item's position before the browser paints,
+        // then measure and clamp the box to the viewport.
+        const value_box_rect = value_box.getBoundingClientRect();
+        value_info_box_element.style.left = `${value_box_rect.left}px`;
+        value_info_box_element.style.top = `${value_box_rect.top}px`;
 
+        document.body.appendChild(value_info_box_element);
+        this.valueInfoBox = value_info_box_element;
+        this.valueInfoBoxOwner = value_box;
+
+        const info_box_rect = value_info_box_element.getBoundingClientRect();
+        const gap = 8;
+        const max_left = Math.max(gap, window.innerWidth - info_box_rect.width - gap);
+        const left = Math.min(
+            Math.max(gap, value_box_rect.left + (value_box_rect.width - info_box_rect.width) / 2),
+            max_left
+        );
+
+        let top = value_box_rect.top - info_box_rect.height - gap;
+        if (top < gap) {
+            top = value_box_rect.bottom + gap;
+        }
+        top = Math.max(gap, Math.min(top, window.innerHeight - info_box_rect.height - gap));
+
+        value_info_box_element.style.left = `${left}px`;
+        value_info_box_element.style.top = `${top}px`;
     }
-    deleteValueInfoBox(value_box) {
-        value_box.removeChild(value_box.children[1]);
+
+    deleteValueInfoBox(value_box = null) {
+        if (value_box && this.valueInfoBoxOwner !== value_box) {
+            return;
+        }
+
+        if (this.valueInfoBox) {
+            this.valueInfoBox.remove();
+            this.valueInfoBox = null;
+        }
+
+        this.valueInfoBoxOwner = null;
     }
 
     canAfford(cost = 0) {
@@ -199,12 +240,12 @@ export default class City {
         this.carbon_box.dataset.var2 = this.carbon_emission_index;
         this.carbon_box_value.innerHTML = String(this.carbon_emission);
 
-        this.electricity_box.dataset.var1 = this.electricity_production;
-        this.electricity_box.dataset.var2 = this.electricity_consumption;
+        this.electricity_box.dataset.var1 = this.electricity_consumption;
+        this.electricity_box.dataset.var2 = this.electricity_production;
         this.electricity_box_value.innerHTML = String(this.electricity_production - this.electricity_consumption);
 
-        this.water_box.dataset.var1 = this.water_production;
-        this.water_box.dataset.var2 = this.water_consumption;
+        this.water_box.dataset.var1 = this.water_consumption;
+        this.water_box.dataset.var2 = this.water_production;
         this.water_box_value.innerHTML = String(this.water_production - this.water_consumption);
 
         this.checkParameterBalance();

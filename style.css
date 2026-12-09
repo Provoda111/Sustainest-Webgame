@@ -317,6 +317,12 @@ h3 {
     border-bottom: 2px solid #404040;
 }
 
-#value_box {
+/* Hover info box for the bottom-bar city values */
+.value-info-box {
+    pointer-events: none;
+}
 
+.value-info-box h4 {
+    margin: 0 0 6px 0;
+    font-size: 15px;
 }
