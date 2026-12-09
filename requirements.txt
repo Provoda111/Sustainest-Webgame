@@ -1,4 +1,4 @@
 Flask
 jsonify
-CORS
+flask_cors
 gunicorn
