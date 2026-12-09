@@ -54,7 +54,7 @@ export default class Time {
                 this.lastTime = null;
             }
             //сheck game every 100 milliseconds
-            await new Promise(resolve => setTimeout(resolve, 100));
+            await new Promise(resolve => setTimeout(resolve, 1000));
         }
     }
     //current game hour

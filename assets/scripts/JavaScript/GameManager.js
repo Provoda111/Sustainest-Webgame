@@ -451,10 +451,12 @@ class GameManager {
         return this.getOrCreateUserIdCookie();
     }
 }
-const city = new City();
-const time = new Time();
 
 const game_manager = new GameManager();
+
+const city = new City(game_manager);
+const time = new Time(game_manager, city);
+
 if (document.readyState === "loading") {
     window.addEventListener("DOMContentLoaded", () => {
         game_manager.initGame().then();
