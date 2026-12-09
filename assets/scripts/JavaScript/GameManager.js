@@ -19,6 +19,7 @@ class GameManager {
         this.buildingCatalog = {};
 
         this.city = undefined;
+        this.time = undefined;
 
         this.setupMapCursorPreview();
         this.setupGlobalInfoBoxClose();
@@ -169,7 +170,7 @@ class GameManager {
 
         const grid_info = await this.fetchWithServer(`get_grid_info?${params.toString()}`);
 
-        if (grid_info && grid_info.canPlace && !grid_info.hasBuilding) {
+        if (grid_info && grid_info.canPlace && !grid_info.hasBuilding && this.city.checkMoneyBalance()) {
             await this.registerNewBuilding(grid, this.selectedBuildingButton.attachedBuilding);
         }
     }
@@ -457,6 +458,8 @@ const game_manager = new GameManager();
 const city = new City(game_manager);
 const time = new Time(game_manager, city);
 
+game_manager.city = city;
+
 if (document.readyState === "loading") {
     window.addEventListener("DOMContentLoaded", () => {
         game_manager.initGame().then();
@@ -465,6 +468,7 @@ if (document.readyState === "loading") {
     game_manager.initGame().then();
     time.GameOn();
     city.updateAllParameter();
+
     time.Play(game_manager, city);
 }
 
