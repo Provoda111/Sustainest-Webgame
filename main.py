@@ -16,10 +16,10 @@ STARTING_MONEY_BALANCE = 100
 
 registeredIDs = set()
 
-path = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "data", "saves"))
-default_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "data", "default", "default-savegame.json"))
+path = os.path.abspath(os.path.join(os.path.dirname(__file__), "assets/scripts", "..", "data", "saves"))
+default_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "assets/scripts", "..", "data", "default", "default-savegame.json"))
 building_catalog_path = os.path.abspath(os.path.join(
-    os.path.dirname(__file__), "..", "..", "data", "configs", "default", "building-catalog.json"
+    os.path.dirname(__file__), "assets/scripts", "..", "data", "configs", "default", "building-catalog.json"
 ))
 
 _building_catalog_cache = None
