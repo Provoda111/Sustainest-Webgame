@@ -74,7 +74,7 @@ h2 {
 }
 
 #game-canvas {
-    --gap-size: 2px;
+    --gap-size: 0px;
     /* Available width/height minus padding (32px), border (8px), and total gaps */
     --cell-size: clamp(
             10px,
@@ -103,14 +103,14 @@ h2 {
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    border: 1px solid #2e7d32;
+    border: 1px solid #628E3F;
     font-size: calc(var(--cell-size) * 0.6);
     user-select: none;
 }
 .grid-cell .building-icon-img,
 .cursor-building-preview .building-icon-img {
-    width: 80%;
-    height: 80%;
+    width: 108%;
+    height: 108%;
     object-fit: contain;
     pointer-events: none;
     display: block;
