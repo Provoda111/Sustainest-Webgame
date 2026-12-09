@@ -551,14 +551,11 @@ def update_money_balance():
 
 @app.route("/")
 def index():
-    return send_from_directory('static', 'index.html')
+    return send_from_directory('static', 'static/index.html')
 
 @app.route('/<path:filename>')
 def serve_static(filename):
-    full_path = os.path.join(app.root_path, filename)
-    if os.path.isfile(full_path):
-        return send_from_directory(app.root_path, filename)
-    return json_error("The requested URL was not found on the server.", 404)
+    return send_from_directory('static', filename)
 
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=3000, debug=True, use_reloader=True)
