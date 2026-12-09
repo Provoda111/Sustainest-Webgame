@@ -98,7 +98,7 @@
     "name": "Road",
     "description": "Connects city areas.",
     "category": "utility",
-    "icon": "🛣️",
+    "icon": "assets/images/x-road.png",
     "config": {
       "size": { "width": 1, "height": 1 },
       "cost": 10,
@@ -109,7 +109,7 @@
     "name": "Windmill",
     "description": "Produces clean electricity.",
     "category": "electricity",
-    "icon": "🌬️",
+    "icon": "assets/images/wind_power.png",
     "config": {
       "size": { "width": 1, "height": 1 },
       "cost": 150,
