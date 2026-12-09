@@ -15,7 +15,8 @@
     "electricity_consumption": 0,
     "carbon_emission": 0,
     "money_income": 0,
-    "money_outcome": 0
+    "money_outcome": 0,
+    "money_balance": 100
   },
   "buildings": [],
   "grids": [

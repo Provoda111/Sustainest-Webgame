@@ -14,10 +14,10 @@
     "electricity_production": null,
     "electricity_consumption": null,
     "carbon_emission": null,
-    "carbon_emission_base": null,
     "carbon_emission_index": null,
     "money_income": null,
-    "money_outcome": null
+    "money_outcome": null,
+    "money_balance": 100
   },
   "buildings": [],
   "grids": []

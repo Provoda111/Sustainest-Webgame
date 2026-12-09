@@ -1,12 +1,15 @@
 import Grid from "./Grid.js";
 import BuildingButton from "./BuildingButton.js";
 import Building from "./Building.js";
+import Time from "./Time.js";
+import City from "./City.js"
 
 class GameManager {
     static COOKIE_NAME = "user_cookie";
     static SHORT_ID_LENGTH = 12;
     static SHORT_ID_REGEX = /^[0-9A-Za-z]{12}$/;
     static BLOCKED_USER_IDS = new Set(["000000000000"]);
+
     constructor() {
         this.buildingButtons = [];
         this.selectedBuildingButton = null;
@@ -14,6 +17,9 @@ class GameManager {
         this.cursorPreviewElement = null;
         this.grids = [];
         this.buildingCatalog = {};
+
+        this.city = undefined;
+        this.time = undefined;
 
         this.setupMapCursorPreview();
         this.setupGlobalInfoBoxClose();
@@ -23,11 +29,9 @@ class GameManager {
         const user_cookie = this.getServerUserId();
         const response = await this.fetchWithServer(`get_game_state?user_cookie=${encodeURIComponent(user_cookie)}`);
         const game_state = response.game_state;
-        const catalog = response.building_catalog;
 
-        this.buildingCatalog = catalog;
-        this.createBuildingCatalog(catalog);
-        this.createGridCells(game_state.game_area.width, game_state.game_area.height);
+        this.getBuildingCatalog();
+        await this.createGameWorld(game_state.game_area.width, game_state.game_area.height);
         this.loadSaveGame(game_state);
     }
 
@@ -110,8 +114,7 @@ class GameManager {
             }
             const data = await response.json();
             return data;
-        }
-        catch (error) {
+        } catch (error) {
             throw new Error("error");
         }
     }
@@ -159,13 +162,25 @@ class GameManager {
             return;
         }
 
+        const cost = Number(this.selectedBuildingButton.attachedBuilding.config?.cost ?? 0);
+        if (!this.city.canAfford(cost)) {
+            console.warn("Not enough money to place this building.");
+            return;
+        }
+
         const user_cookie = this.getServerUserId();
         const params = new URLSearchParams({
             gridID: grid.html_element.id,
             user_cookie: user_cookie
         });
 
-        const grid_info = await this.fetchWithServer(`get_grid_info?${params.toString()}`);
+        let grid_info;
+        try {
+            grid_info = await this.fetchWithServer(`get_grid_info?${params.toString()}`);
+        } catch (error) {
+            console.error("Could not check grid availability:", error);
+            return;
+        }
 
         if (grid_info && grid_info.canPlace && !grid_info.hasBuilding) {
             await this.registerNewBuilding(grid, this.selectedBuildingButton.attachedBuilding);
@@ -182,6 +197,8 @@ class GameManager {
         this.createSaveFile(user_cookie);
     }
 
+
+    // TODO: CHANGE LOGIC
     async getBuildingCatalog() {
         const catalog = await this.fetchWithServer('get_building_catalog');
         this.buildingCatalog = catalog;
@@ -320,7 +337,17 @@ class GameManager {
             grid.y_coordinate
         );
 
-        await this.updateSaveFile(grid.html_element.id, new_building);
+        let response;
+        try {
+            response = await this.updateSaveFile(grid.html_element.id, new_building);
+        } catch (error) {
+            console.error("Building placement failed:", error);
+            return;
+        }
+
+        if (response && response.game_state && response.game_state.city_parameters) {
+            this.city.applyServerParameters(response.game_state.city_parameters);
+        }
 
         grid.addBuilding(new_building);
         grid.html_element.dataset.canPlace = "false";
@@ -449,10 +476,21 @@ class GameManager {
 }
 
 const game_manager = new GameManager();
+
+const city = new City(game_manager);
+const time = new Time(game_manager, city);
+game_manager.city = city;
+game_manager.time = time;
+
 if (document.readyState === "loading") {
     window.addEventListener("DOMContentLoaded", () => {
         game_manager.initGame().then();
     });
 } else {
     game_manager.initGame().then();
+    time.GameOn();
+    city.updateAllParameter();
+
+    time.Play(game_manager, city);
 }
+

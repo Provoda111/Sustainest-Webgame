@@ -31,14 +31,19 @@
     <!-- ALAPALKKI: Kaikki mittarit ja tilaviestit -->
     <footer class="bottom-bar">
         <div class="stats-panel">
-            <div class="stat-item" id="stat-money-box">Raha: <span id="stat-money">0</span> €</div>
-            <div class="stat-item" id="stat-population-box">Väkiluku: <span id="stat-population">0</span></div>
-            <div class="stat-item" id="stat-electricity-box">Sähkö: <span id="stat-electricity">0</span> MW</div>
-            <div class="stat-item" id="stat-water-box">Vesi: <span id="stat-water">0</span> m³</div>
-            <div class="stat-item" id="stat-co2-box">CO2: <span id="stat-co2">0</span> t</div>
+            <!--data-var1 is for money_income, data-var2 is for money_outcome, data-var3 is for money_balance -->
+            <div class="stat-item" id="stat-money-box" data-title="City's treasury" data-var1title="Money income" data-var1="" data-var2title="Money outcome" data-var2="" data-var3title="Money balance" data-var3="">Raha: <span id="stat-money">0</span> €</div>
+            <!--data-var1 is for city_population -->
+            <div class="stat-item" id="stat-population-box" data-title="City population" data-var1title="Population" data-var1="">Väkiluku: <span id="stat-population">0</span></div>
+            <!--data-var1 is for electricity_consumption, data-var2 is for electricity_production -->
+            <div class="stat-item" id="stat-electricity-box" data-title="City's electricity" data-var1title="Electricity consumption" data-var1="" data-var2title="Electricity production" data-var2="">Sähkö: <span id="stat-electricity">0</span> MW</div>
+            <!--data-var1 is for water_consumption, data-var2 is for water_production -->
+            <div class="stat-item" id="stat-water-box" data-title="City's water" data-var1title="Water Consumption" data-var1="" data-var2title="Water Production" data-var2="">Vesi: <span id="stat-water">0</span> m³</div>
+            <!--data-var1 is for carbon_emission, data-var2 is for carbon_emission_index -->
+            <div class="stat-item" id="stat-co2-box" data-title="Carbon" data-var1title="Carbon emission" data-var1="" data-var2title="Carbon emission index" data-var2="">CO2: <span id="stat-co2">0</span> t</div>
         </div>
-        <div class="status-box">
-            <p id="status-message">Valitse työkalu vasemmalta ja klikkaa karttaa.</p>
+        <div class="date-box">
+            <p id="date-message">Date: <span id="current-date">01.01.2027</span><br>Time: <span id="current-time">15:00</span></p>
         </div>
     </footer>
 
@@ -48,5 +53,6 @@
 <script type="module" src="assets/scripts/JavaScript/GameManager.js"></script>
 <script type="module" src="assets/scripts/JavaScript/BuildingButton.js"></script>
 <script type="module" src="assets/scripts/JavaScript/Building.js"></script>
+<script type="module" src="assets/scripts/JavaScript/Time.js"></script>
 </body>
 </html>
