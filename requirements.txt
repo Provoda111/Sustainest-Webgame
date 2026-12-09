@@ -1,12 +1,4 @@
-copy
-json
-os
-re
-datetime
-timezone
 Flask
 jsonify
-request
-CORS
+flask_cors
 gunicorn
-requests
