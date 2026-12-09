@@ -4,7 +4,7 @@ import os
 import re
 from datetime import datetime, timezone
 
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, request, send_from_directory
 from flask_cors import CORS
 
 app = Flask(__name__)
@@ -549,7 +549,7 @@ def update_money_balance():
 
 @app.route("/")
 def index():
-    return jsonify({"success": True, "status": "ok"}), 200
+    return send_from_directory('static', 'index.html')
 
 
 if __name__ == "__main__":
