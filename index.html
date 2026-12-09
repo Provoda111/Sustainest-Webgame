@@ -6,6 +6,24 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div class="pause-menu" id="main-menu">
+    <h2>Main menu</h2>
+    <button onclick="Opensettings()">Settings</button>
+</div>
+<div class="pause-menu" id="settings-menu">
+    <h2>Settings</h2>
+    <label>Volume <input type="range" id="volume" min="0" max="100" value="50" oninput="UpdateGame()"></label>
+    <label>Brightness <input type="range" id="brightness" min="0" max="100" value="50" oninput="UpdateGame()"></label>
+    <button onclick="Backtomain()">Back</button>
+</div>
+
+<div class="pause-menu" id="stats-menu">
+    <h2>Stats</h2>
+</div>
+
+<div class="pause-menu" id="settings-menu">
+    <h2>Settings</h2>
+</div>
 
 <div class="game-wrapper">
 
@@ -14,6 +32,7 @@
 
         <!-- VASEN SIVUPANEELI: Rakennusnapit kategorioittain -->
         <aside class="sidebar">
+
             <h2>Rakennukset</h2>
 
             <div class="tools-panel" id="tools-panel">
@@ -48,5 +67,6 @@
 <script type="module" src="assets/scripts/JavaScript/GameManager.js"></script>
 <script type="module" src="assets/scripts/JavaScript/BuildingButton.js"></script>
 <script type="module" src="assets/scripts/JavaScript/Building.js"></script>
+<script type="module" src="assets/scripts/JavaScript/Settings.js"></script>
 </body>
 </html>
