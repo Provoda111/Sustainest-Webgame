@@ -57,8 +57,10 @@ def get_game_area():
 
 @app.errorhandler(404)
 def page_not_found(error):
-
-    return jsonify({"success": False, "error": error}), 404
+    return jsonify({
+        "success": False,
+        "error": getattr(error, "description", str(error)) or "Not found",
+    }), 404
 
 
 @app.route("/create_save_file", methods=["POST"])
