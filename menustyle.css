@@ -1,0 +1,26 @@
+body{
+    background-color: grey;
+}
+.IMG {
+    justify-content: center;
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    display: block;
+    margin: auto;
+}
+
+.button {
+    width: 300px;
+    margin: 10px auto;
+    cursor: pointer;
+    padding: 12px 10px;
+    font-size: 30px;
+    font-weight: bold;
+    background-color: #d4d0c8;
+    border: 3px outset #fff;
+    cursor: pointer;
+    text-align: center;
+    justify-content: center;
+    display: flex;
+}

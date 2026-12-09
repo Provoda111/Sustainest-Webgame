@@ -317,6 +317,40 @@ h3 {
     border-bottom: 2px solid #404040;
 }
 
-#value_box {
+.pause-menu {
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: #c0c0c0;
+    border: 2px solid black;
+    padding: 25px;
+    text-align: center;
+    z-index: 1000;
+}
 
+.pause-menu button {
+    display: block;
+    width: 180px;
+    margin: 10px auto;
+    cursor: pointer;
+    padding: 12px 10px;
+    font-size: 14px;
+    font-weight: bold;
+    background-color: #d4d0c8;
+    border: 3px outset #fff;
+    cursor: pointer;
+    text-align: center;
+}
+
+/* Hover info box for the bottom-bar city values */
+.value-info-box {
+    pointer-events: none;
+}
+
+
+.value-info-box h4 {
+    margin: 0 0 6px 0;
+    font-size: 15px;
 }
