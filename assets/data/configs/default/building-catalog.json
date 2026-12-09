@@ -3,7 +3,7 @@
     "name": "Water production plant",
     "description": "Produces water for the city.",
     "category": "water",
-    "icon": "assets/images/coal-power.png",
+    "icon": "assets/images/water_pumping.png",
     "config": {
       "size": { "width": 1, "height": 1 },
       "cost": 120,
@@ -34,7 +34,7 @@
     "name": "House",
     "description": "Adds citizens and increases city consumption.",
     "category": "living",
-    "icon": "🏠",
+    "icon": "assets/images/detached_house.png",
     "config": {
       "size": { "width": 1, "height": 1 },
       "cost": 80,
@@ -51,7 +51,7 @@
     "name": "Shop",
     "description": "Creates income and uses city resources.",
     "category": "commercial",
-    "icon": "🛒",
+    "icon": "assets/images/shop.png",
     "config": {
       "size": { "width": 1, "height": 1 },
       "cost": 100,
@@ -82,7 +82,7 @@
     "name": "Factory",
     "description": "Creates income but increases pollution.",
     "category": "production",
-    "icon": "🏭",
+    "icon": "assets/images/factory.png",
     "config": {
       "size": { "width": 1, "height": 1 },
       "cost": 200,
@@ -124,7 +124,7 @@
     "name": "Coal plant",
     "description": "Produces a lot of electricity but pollutes heavily.",
     "category": "electricity",
-    "icon": "⚫",
+    "icon": "assets/images/coal_power.png",
     "config": {
       "size": { "width": 1, "height": 1 },
       "cost": 220,
@@ -139,7 +139,7 @@
     "name": "Solar panel",
     "description": "Produces clean electricity.",
     "category": "electricity",
-    "icon": "☀️",
+    "icon": "assets/images/solar_power.png",
     "config": {
       "size": { "width": 1, "height": 1 },
       "cost": 140,
@@ -154,7 +154,7 @@
     "name": "Water pump",
     "description": "Pumps water for the city.",
     "category": "water",
-    "icon": "🚰",
+    "icon": "assets/images/water_pumping.png",
     "config": {
       "size": { "width": 1, "height": 1 },
       "cost": 110,
@@ -170,7 +170,7 @@
     "name": "Detached house",
     "description": "A small home for citizens.",
     "category": "living",
-    "icon": "🏠",
+    "icon": "assets/images/detached_house.png",
     "image": "assets/images/detached_house.png",
     "config": {
       "size": { "width": 1, "height": 1 },
@@ -188,7 +188,7 @@
     "name": "Row house",
     "description": "Housing for several families.",
     "category": "living",
-    "icon": "🏘️",
+    "icon": "assets/images/row_house.png",
     "image": "assets/images/row_house.png",
     "config": {
       "size": { "width": 1, "height": 1 },
@@ -206,7 +206,7 @@
     "name": "Apartment building",
     "description": "Large housing for many citizens.",
     "category": "living",
-    "icon": "🏢",
+    "icon": "assets/images/apartment_building.png",
     "image": "assets/images/apartment_building.png",
     "config": {
       "size": { "width": 1, "height": 1 },

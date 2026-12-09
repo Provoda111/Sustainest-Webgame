@@ -2,12 +2,14 @@ import Grid from "./Grid.js";
 import BuildingButton from "./BuildingButton.js";
 import Building from "./Building.js";
 import Time from "./Time.js";
+import City from "./City.js"
 
 class GameManager {
     static COOKIE_NAME = "user_cookie";
     static SHORT_ID_LENGTH = 12;
     static SHORT_ID_REGEX = /^[0-9A-Za-z]{12}$/;
     static BLOCKED_USER_IDS = new Set(["000000000000"]);
+
     constructor() {
         this.buildingButtons = [];
         this.selectedBuildingButton = null;
@@ -15,6 +17,8 @@ class GameManager {
         this.cursorPreviewElement = null;
         this.grids = [];
         this.buildingCatalog = {};
+
+        this.city = undefined;
 
         this.setupMapCursorPreview();
         this.setupGlobalInfoBoxClose();
@@ -25,8 +29,8 @@ class GameManager {
         const response = await this.fetchWithServer(`get_game_state?user_cookie=${encodeURIComponent(user_cookie)}`);
         const game_state = response.game_state;
 
-        this.getBuildingCatalog().then();
-        this.createGridCells(game_state.game_area.width, game_state.game_area.height);
+        this.getBuildingCatalog();
+        await this.createGameWorld(game_state.game_area.width, game_state.game_area.height);
         this.loadSaveGame(game_state);
     }
 
@@ -109,8 +113,7 @@ class GameManager {
             }
             const data = await response.json();
             return data;
-        }
-        catch (error) {
+        } catch (error) {
             throw new Error("error");
         }
     }
@@ -181,6 +184,8 @@ class GameManager {
         this.createSaveFile(user_cookie);
     }
 
+
+    // TODO: CHANGE LOGIC
     async getBuildingCatalog() {
         const catalog = await this.fetchWithServer('get_building_catalog');
         this.buildingCatalog = catalog;
@@ -445,34 +450,19 @@ class GameManager {
 
         return this.getOrCreateUserIdCookie();
     }
-
-    async getCityParameters() {
-        const data = this.fetchWithServer('get_city_parameter');
-        console.log(data);
-    }
 }
-
-
+const city = new City();
 const time = new Time();
+
 const game_manager = new GameManager();
 if (document.readyState === "loading") {
     window.addEventListener("DOMContentLoaded", () => {
         game_manager.initGame().then();
-
     });
 } else {
     game_manager.initGame().then();
+    time.GameOn();
+    city.updateAllParameter();
+    time.Play(game_manager, city);
 }
 
-
-time.gameOn = true;
-
-time.Play().then();
-
-
-/**
- * async function updateCityParameters() {
- *     const response = this.game_manager.fetchWithServer("get_city_parameters");
- *     const data = await response.json()
- * }
- */

@@ -165,7 +165,7 @@ def get_building_catalog():
 
 def get_default_city_parameters():
     """
-    :return: all required city parameters
+    :return: default city parameters for json
     """
     return {
         "city_population": 0,
@@ -174,7 +174,6 @@ def get_default_city_parameters():
         "electricity_production": 0,
         "electricity_consumption": 0,
         "carbon_emission": 0,
-        "carbon_emission_base": 0,
         "carbon_emission_index": 0,
         "money_income": 0,
         "money_outcome": 0
@@ -184,7 +183,6 @@ def get_default_city_parameters():
 def recalculate_city_parameters(buildings):
     catalog = get_building_catalog()
     parameters = get_default_city_parameters()
-    carbon_emission_base = 0
     for building in buildings:
         config = building.get("config")
         effects = config.get("effects") if isinstance(config, dict) else None
@@ -195,7 +193,8 @@ def recalculate_city_parameters(buildings):
             effects = catalog_config.get("effects", {})
         for key, value in effects.items():
             if key == "carbon_emission":
-                carbon_emission_base += value
+                parameters[key] += value
+
             elif key in parameters:
                 parameters[key] += value
     carbon_emission_index = (
@@ -204,9 +203,8 @@ def recalculate_city_parameters(buildings):
             parameters["water_production"] / 100 +
             parameters["water_consumption"] / 100
     )
-    parameters["carbon_emission_base"] = carbon_emission_base
-    parameters["carbon_emission_index"] = round(carbon_emission_index, 2)
-    parameters["carbon_emission"] = round(carbon_emission_base * carbon_emission_index, 2)
+    parameters["carbon_emission_index"] = round(100 * carbon_emission_index, 2)
+    parameters["carbon_emission"] = round(100 *  carbon_emission_index, 2)
     return parameters
 
 
