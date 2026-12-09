@@ -553,6 +553,9 @@ def update_money_balance():
 def index():
     return send_from_directory('static', 'index.html')
 
+@app.route('/<path:filename>')
+def serve_static(filename):
+    return send_from_directory('static', filename)
 
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=3000, debug=True, use_reloader=True)
