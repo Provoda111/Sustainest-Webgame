@@ -551,7 +551,7 @@ def update_money_balance():
 
 @app.route("/")
 def index():
-    return send_from_directory('static', 'index.html')
+    return send_from_directory('', 'mainmenu.html')
 
 @app.route('/<path:filename>')
 def serve_static(filename):
