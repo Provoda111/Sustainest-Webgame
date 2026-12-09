@@ -106,7 +106,8 @@ class GameManager {
     }
 
     async fetchWithServer(address, options = {}) {
-        const server_url = "http://127.0.0.1:3000";
+        //const server_url = "http://127.0.0.1:3000";
+        const server_url = "https://sustainest-webgame.onrender.com/";
         try {
             const response = await fetch(`${server_url}/${address}`, options);
             if (!response.ok) {
