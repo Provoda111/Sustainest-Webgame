@@ -26,6 +26,7 @@ export default class City {
         //region City parameter's value
         this.city_population = 0;
         this.money_balance = 0;
+        this.parametersLoaded = false;
         this.money_income = 0;
         this.money_outcome = 0;
         this.carbon_emission = 0;
@@ -79,8 +80,48 @@ export default class City {
         value_box.removeChild(value_box.children[1]);
     }
 
-    checkMoneyBalance() {
-        return this.money_income - this.money_outcome >= 0;
+    canAfford(cost = 0) {
+        return this.money_balance >= Number(cost);
+    }
+
+    roundMoney(value) {
+        return Math.round(value * 100) / 100;
+    }
+
+    async applyDailySettlement(days = 1) {
+        if (!this.parametersLoaded || days <= 0) {
+            return;
+        }
+
+        // Daily change = income - upkeep.
+        const delta = this.roundMoney((this.money_income - this.money_outcome) * days);
+        if (delta === 0) {
+            return;
+        }
+
+        try {
+            const response = await this._game_manager.fetchWithServer("update_money_balance", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    user_cookie: this._game_manager.getServerUserId(),
+                    delta: delta
+                })
+            });
+
+            this.money_balance = this.roundMoney(
+                typeof response.money_balance === "number"
+                    ? response.money_balance
+                    : this.money_balance + delta
+            );
+        } catch (error) {
+            console.error("Money balance update failed:", error);
+            this.money_balance = this.roundMoney(this.money_balance + delta);
+        }
+
+        this.updateAllElements();
     }
 
     updateParameter(parameterToUpdate) {
@@ -88,7 +129,7 @@ export default class City {
     }
 
     checkParameterBalance(parameter, parameter_element) {
-        if (this.money_income - this.money_outcome < 0) { this.money_box.style.backgroundColor = 'red'; }
+        if (this.money_balance < 0) { this.money_box.style.backgroundColor = 'red'; }
         else { this.money_box.style.backgroundColor = '#d4d0c8'; }
 
         if (this.carbon_emission_index > 1500) { this.carbon_box.style.backgroundColor = 'red'; }
@@ -121,9 +162,7 @@ export default class City {
         }
     }
 
-    async updateAllParameter() {
-        const parameters = await this.getParameters();
-
+    applyServerParameters(parameters) {
         this.carbon_emission = parameters.carbon_emission;
         this.carbon_emission_index = parameters.carbon_emission_index;
         this.city_population = parameters.city_population;
@@ -133,9 +172,17 @@ export default class City {
         this.water_production = parameters.water_production;
         this.money_income = parameters.money_income;
         this.money_outcome = parameters.money_outcome;
-        this.money_balance = parameters.money_income - parameters.money_outcome;
+        this.money_balance = this.roundMoney(
+            Number(parameters.money_balance ?? this.money_balance)
+        );
+        this.parametersLoaded = true;
 
         this.updateAllElements();
+    }
+
+    async updateAllParameter() {
+        const parameters = await this.getParameters();
+        this.applyServerParameters(parameters);
     }
 
     updateAllElements() {
@@ -143,7 +190,7 @@ export default class City {
         this.money_box.dataset.var1 = this.money_income;
         this.money_box.dataset.var2 = this.money_outcome;
         this.money_box.dataset.var3 = this.money_balance;
-        this.money_box_value.innerHTML = String(this.money_balance);
+        this.money_box_value.textContent = String(this.money_balance);
 
         this.population_box.dataset.var1 = this.city_population;
         this.population_box_value.innerHTML = String(this.city_population);

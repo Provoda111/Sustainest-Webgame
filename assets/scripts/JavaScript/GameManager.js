@@ -162,15 +162,27 @@ class GameManager {
             return;
         }
 
+        const cost = Number(this.selectedBuildingButton.attachedBuilding.config?.cost ?? 0);
+        if (!this.city.canAfford(cost)) {
+            console.warn("Not enough money to place this building.");
+            return;
+        }
+
         const user_cookie = this.getServerUserId();
         const params = new URLSearchParams({
             gridID: grid.html_element.id,
             user_cookie: user_cookie
         });
 
-        const grid_info = await this.fetchWithServer(`get_grid_info?${params.toString()}`);
+        let grid_info;
+        try {
+            grid_info = await this.fetchWithServer(`get_grid_info?${params.toString()}`);
+        } catch (error) {
+            console.error("Could not check grid availability:", error);
+            return;
+        }
 
-        if (grid_info && grid_info.canPlace && !grid_info.hasBuilding && this.city.checkMoneyBalance()) {
+        if (grid_info && grid_info.canPlace && !grid_info.hasBuilding) {
             await this.registerNewBuilding(grid, this.selectedBuildingButton.attachedBuilding);
         }
     }
@@ -325,7 +337,17 @@ class GameManager {
             grid.y_coordinate
         );
 
-        await this.updateSaveFile(grid.html_element.id, new_building);
+        let response;
+        try {
+            response = await this.updateSaveFile(grid.html_element.id, new_building);
+        } catch (error) {
+            console.error("Building placement failed:", error);
+            return;
+        }
+
+        if (response && response.game_state && response.game_state.city_parameters) {
+            this.city.applyServerParameters(response.game_state.city_parameters);
+        }
 
         grid.addBuilding(new_building);
         grid.html_element.dataset.canPlace = "false";
@@ -457,8 +479,8 @@ const game_manager = new GameManager();
 
 const city = new City(game_manager);
 const time = new Time(game_manager, city);
-
 game_manager.city = city;
+game_manager.time = time;
 
 if (document.readyState === "loading") {
     window.addEventListener("DOMContentLoaded", () => {

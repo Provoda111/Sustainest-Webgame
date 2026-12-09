@@ -10,6 +10,7 @@ export default class Time {
         //checks whether the Play() loop is running
         //saving hours spend in game
         this.gameElapsedHours = 0;
+        this.lastDayIndex = null;
         this.lastTime = null;
         //timer
         this.updateTimer = 0;
@@ -41,6 +42,7 @@ export default class Time {
                 this.lastTime = currentTime;
                 // 1 real second = 1 game hour
                 this.gameElapsedHours += elapsedTime / 1000;
+                this.applyNewDaySettlement();
                 //count time until next Update()
                 this.updateTimer += elapsedTime;
                 if (this.updateTimer >= this.secondsToUpdate * 1000) {
@@ -57,6 +59,23 @@ export default class Time {
             await new Promise(resolve => setTimeout(resolve, 1000));
         }
     }
+
+    applyNewDaySettlement() {
+        const dayIndex = Math.floor((12 + this.gameElapsedHours) / 24);
+
+        if (this.lastDayIndex === null) {
+            this.lastDayIndex = dayIndex;
+            return;
+        }
+        if (dayIndex <= this.lastDayIndex) {
+            return;
+        }
+
+        const daysPassed = dayIndex - this.lastDayIndex;
+        this.lastDayIndex = dayIndex;
+        this.city.applyDailySettlement(daysPassed);
+    }
+
     //current game hour
     GetHours() {
         return Math.floor((12 + this.gameElapsedHours) % 24);
