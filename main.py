@@ -555,7 +555,10 @@ def index():
 
 @app.route('/<path:filename>')
 def serve_static(filename):
-    return send_from_directory('static', filename)
+    full_path = os.path.join(app.root_path, filename)
+    if os.path.isfile(full_path):
+        return send_from_directory(app.root_path, filename)
+    return json_error("The requested URL was not found on the server.", 404)
 
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=3000, debug=True, use_reloader=True)
