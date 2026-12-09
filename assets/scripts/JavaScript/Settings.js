@@ -1,33 +1,67 @@
+let gamevolume = 0.5;
 
-function UpdateGame(volume, brightness) {
-    gamevolume = volume/100;
-    document.body.style.filter = `brightness(${0.2 + brightness/100})`;
+function UpdateGame() {
+    const volume = document.getElementById("volume").value;
+    const brightness = document.getElementById("brightness").value;
+
+    gamevolume = volume / 100;
+    document.body.style.filter = `brightness(${0.2 + brightness / 100})`;
 }
 
-async function DownloadSettings() {
-    const response = await fetch("api/settings")
-    const data = await response.json()
+function DownloadSettings() {
+    const volume = localStorage.getItem("volume") ?? 50;
+    const brightness = localStorage.getItem("brightness") ?? 50;
 
-    document.getElementById("volume").value = data.volume;
-    document.getElementById("brightness").value = data.brightness;
-    UpdateGame(data.volume, data.brightness)
+    document.getElementById("volume").value = volume;
+    document.getElementById("brightness").value = brightness;
+    UpdateGame();
 }
 
-async function SaveSettings() {
+function SaveSettings() {
     const volume = Number(document.getElementById("volume").value);
     const brightness = Number(document.getElementById("brightness").value);
 
-    await fetch("/api/settings", {
-        method: "POST",
-        headers: { "Content-type": "application/json" },
-        body: JSON.stringify({ volume, brightness})
-        });
-    alert("Saved!")
+    localStorage.setItem("volume", volume);
+    localStorage.setItem("brightness", brightness);
+    alert("Saved!");
 }
-document.getElementById("settings-btn").onclick = () => {
-    mainButtons.style.display = "none";
-    settingsPanel.style.display = "flex";
-};
 
-document.getElementById("save-btn").onclick = SaveSettings;
-volume.oninput = brightness.oninput = () => UpdateGame(volume.value, brightness.value);
+const main = document.getElementById("main-menu");
+const stats = document.getElementById("stats-menu");
+const settings = document.getElementById("settings-menu");
+
+function Hideall() {
+    main.style.display = "none";
+    if (stats) stats.style.display = "none";
+    settings.style.display = "none";
+}
+
+function Opensettings() {
+    Hideall();
+    settings.style.display = "block";
+}
+
+function Backtomain() {
+    Hideall();
+    main.style.display = "block";
+}
+
+document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+        const isOpen =
+            main.style.display === "block" ||
+            (stats && stats.style.display === "block") ||
+            settings.style.display === "block";
+
+        Hideall();
+        if (!isOpen) main.style.display = "block";
+    }
+});
+
+DownloadSettings();
+
+window.UpdateGame = UpdateGame;
+window.Opensettings = Opensettings;
+window.Backtomain = Backtomain;
+window.SaveSettings = SaveSettings;
+window.DownloadSettings = DownloadSettings;
