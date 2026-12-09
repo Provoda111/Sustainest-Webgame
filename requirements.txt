@@ -1,4 +1,12 @@
+copy
+json
+os
+re
+datetime
+timezone
 Flask
-flask-cors
+jsonify
+request
+CORS
 gunicorn
 requests

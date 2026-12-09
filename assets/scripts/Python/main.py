@@ -12,6 +12,7 @@ CORS(app)
 
 game_width = 10
 game_height = 10
+STARTING_MONEY_BALANCE = 100
 
 registeredIDs = set()
 
@@ -52,8 +53,11 @@ def get_game_area():
     })
 
 
+
+
 @app.errorhandler(404)
 def page_not_found(error):
+
     return jsonify({"success": False, "error": error}), 404
 
 
@@ -100,6 +104,12 @@ def update_save_file():
     if not grid_id or not building:
         return json_error("Missing gridID or building", 400)
 
+    catalog = get_building_catalog()
+    catalog_entry = catalog.get(building.get("type"))
+    if catalog_entry is None:
+        return json_error("Unknown building_type", 400)
+    cost = catalog_entry.get("config", {}).get("cost", 0)
+
     try:
         state = read_game_state(user_cookie)
 
@@ -114,6 +124,13 @@ def update_save_file():
 
         if not target_grid.get("canPlace") or target_grid.get("hasBuilding"):
             return json_error("Grid is not free", 409)
+
+        money_balance = state.get("city_parameters", {}).get(
+            "money_balance", STARTING_MONEY_BALANCE
+        )
+        if money_balance < cost:
+            return json_error("Not enough money", 409)
+        money_balance = round(float(money_balance) - cost, 2)
 
         target_grid["canPlace"] = False
         target_grid["hasBuilding"] = True
@@ -131,13 +148,9 @@ def update_save_file():
         }
         state["buildings"].append(save_building)
 
-        config = save_building.get("config") or {}
-        effects = config.get("effects") or {}
-        city_parameters = state.get("city_parameters", {})
-
-        for key, value in effects.items():
-            if key in city_parameters and isinstance(value, (int, float)):
-                city_parameters[key] += value
+        state["city_parameters"] = recalculate_city_parameters(
+            state["buildings"], money_balance
+        )
 
         write_game_state(user_cookie, state)
         return jsonify({"success": True, "game_state": state})
@@ -160,9 +173,9 @@ def get_building_catalog():
         return catalog
 
 
-def get_default_city_parameters():
+def get_default_city_parameters(money_balance=STARTING_MONEY_BALANCE):
     """
-    :return: all required city parameters
+    :return: default city parameters for json
     """
     return {
         "city_population": 0,
@@ -171,17 +184,16 @@ def get_default_city_parameters():
         "electricity_production": 0,
         "electricity_consumption": 0,
         "carbon_emission": 0,
-        "carbon_emission_base": 0,
         "carbon_emission_index": 0,
         "money_income": 0,
-        "money_outcome": 0
+        "money_outcome": 0,
+        "money_balance": money_balance
     }
 
 
-def recalculate_city_parameters(buildings):
+def recalculate_city_parameters(buildings, money_balance=STARTING_MONEY_BALANCE):
     catalog = get_building_catalog()
-    parameters = get_default_city_parameters()
-    carbon_emission_base = 0
+    parameters = get_default_city_parameters(money_balance)
     for building in buildings:
         config = building.get("config")
         effects = config.get("effects") if isinstance(config, dict) else None
@@ -191,8 +203,11 @@ def recalculate_city_parameters(buildings):
             catalog_config = catalog.get(building.get("type"), {}).get("config", {})
             effects = catalog_config.get("effects", {})
         for key, value in effects.items():
+            if key == "money_balance":
+                continue
             if key == "carbon_emission":
-                carbon_emission_base += value
+                parameters[key] += value
+
             elif key in parameters:
                 parameters[key] += value
     carbon_emission_index = (
@@ -201,9 +216,9 @@ def recalculate_city_parameters(buildings):
             parameters["water_production"] / 100 +
             parameters["water_consumption"] / 100
     )
-    parameters["carbon_emission_base"] = carbon_emission_base
-    parameters["carbon_emission_index"] = round(carbon_emission_index, 2)
-    parameters["carbon_emission"] = round(carbon_emission_base * carbon_emission_index, 2)
+    parameters["carbon_emission_index"] = round(100 * carbon_emission_index, 2)
+    parameters["carbon_emission"] = round(100 *  carbon_emission_index, 2)
+    parameters["money_balance"] = round(float(money_balance), 2)
     return parameters
 
 
@@ -238,6 +253,12 @@ def build_grids(width, height, buildings, existing_grids):
 
 def normalize_game_state(state, user_cookie):
     source = state if isinstance(state, dict) else {}
+    money_balance = STARTING_MONEY_BALANCE
+    source_parameters = source.get("city_parameters")
+    if isinstance(source_parameters, dict):
+        stored_balance = source_parameters.get("money_balance")
+        if isinstance(stored_balance, (int, float)) and not isinstance(stored_balance, bool):
+            money_balance = stored_balance
     game_area = source.get("game_area") if isinstance(source.get("game_area"), dict) else {}
     try:
         width = int(game_area.get("width", game_width))
@@ -300,7 +321,7 @@ def normalize_game_state(state, user_cookie):
             "width": width,
             "height": height
         },
-        "city_parameters": recalculate_city_parameters(normalized_buildings),
+        "city_parameters": recalculate_city_parameters(normalized_buildings, money_balance),
         "buildings": normalized_buildings,
         "grids": build_grids(width, height, normalized_buildings, source.get("grids"))
     }
@@ -359,8 +380,7 @@ def get_game_state():
         state = read_game_state(user_cookie)
         return jsonify({
             "success": True,
-            "game_state": state,
-            "building_catalog": get_building_catalog()
+            "game_state": state
         })
     except Exception as error:
         return json_error(str(error), 500)
@@ -435,6 +455,13 @@ def place_building():
             return json_error("Grid already contains a building", 409)
         if any(building["building_id"] == building_id for building in state["buildings"]):
             return json_error("building_id already exists", 409)
+        cost = catalog[building_type]["config"].get("cost", 0)
+        money_balance = state.get("city_parameters", {}).get(
+            "money_balance", STARTING_MONEY_BALANCE
+        )
+        if money_balance < cost:
+            return json_error("Not enough money", 409)
+        money_balance = round(float(money_balance) - cost, 2)
         state["buildings"].append({
             "building_id": building_id,
             "type": building_type,
@@ -447,7 +474,9 @@ def place_building():
         })
         grid["hasBuilding"] = True
         grid["building_id"] = building_id
-        state["city_parameters"] = recalculate_city_parameters(state["buildings"])
+        state["city_parameters"] = recalculate_city_parameters(
+            state["buildings"], money_balance
+        )
         write_game_state(user_cookie, state)
         return jsonify({"success": True, "game_state": state})
     except Exception as error:
@@ -481,9 +510,40 @@ def remove_building():
                 grid["canPlace"] = True
                 grid["hasBuilding"] = False
                 grid["building_id"] = None
-        state["city_parameters"] = recalculate_city_parameters(state["buildings"])
+        money_balance = state.get("city_parameters", {}).get(
+            "money_balance", STARTING_MONEY_BALANCE
+        )
+        state["city_parameters"] = recalculate_city_parameters(
+            state["buildings"], money_balance
+        )
         write_game_state(user_cookie, state)
         return jsonify({"success": True, "game_state": state})
+    except Exception as error:
+        return json_error(str(error), 500)
+
+
+@app.route("/update_money_balance", methods=["POST"])
+def update_money_balance():
+    payload = request.get_json(silent=True) or {}
+    user_cookie = get_request_user_cookie(payload)
+    if not is_valid_save_cookie(user_cookie):
+        return json_error("Invalid user_cookie", 400)
+    try:
+        delta = float(payload.get("delta", 0))
+    except (TypeError, ValueError):
+        return json_error("Invalid delta", 400)
+    if not (-1_000_000 <= delta <= 1_000_000):
+        return json_error("Invalid delta", 400)
+
+    try:
+        state = read_game_state(user_cookie)
+        current = state.get("city_parameters", {}).get(
+            "money_balance", STARTING_MONEY_BALANCE
+        )
+        balance = round(float(current) + delta, 2)
+        state.setdefault("city_parameters", {})["money_balance"] = balance
+        write_game_state(user_cookie, state)
+        return jsonify({"success": True, "money_balance": balance})
     except Exception as error:
         return json_error(str(error), 500)
 
