@@ -547,6 +547,10 @@ def update_money_balance():
     except Exception as error:
         return json_error(str(error), 500)
 
+@app.route("/")
+def index():
+    return jsonify({"success": True, "status": "ok"}), 200
+
 
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=3000, debug=True, use_reloader=True)
